@@ -1,0 +1,2236 @@
+﻿<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>逐字稿學習台 | YouTube Transcript Studio</title>
+  <meta name="description" content="抓取 YouTube 字幕、點擊跳轉時間軸、收錄句子並匯出為雙欄字卡格式的本機學習工具。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #f6f3ee;
+      --paper-warm: #f2ede5;
+      --ink: #1f2a28;
+      --ink-muted: #66625b;
+      --line: #ddd6cb;
+      --line-light: #e8e2d9;
+      --accent: #1f7a67;
+      --accent-dark: #165a4c;
+      --accent-soft: #e6f2ee;
+      --accent-warm: #d97745;
+      --danger: #b94a3a;
+      --danger-soft: #fdeeed;
+      --highlight: #fff6cc;
+      --shadow: 0 2px 10px rgba(31, 42, 40, 0.06);
+      --radius: 10px;
+      --transition: 180ms ease;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* subtle paper texture */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.35;
+      background-image: radial-gradient(circle at 1px 1px, #d8d1c6 0.7px, transparent 0.7px);
+      background-size: 28px 28px;
+      z-index: 0;
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 28px 24px 40px;
+    }
+
+    /* Header */
+    .masthead {
+      display: grid;
+      grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+      gap: 28px;
+      align-items: end;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 24px;
+    }
+    .brand-kicker {
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-kicker::before {
+      content: "";
+      width: 22px;
+      height: 2px;
+      background: var(--accent);
+      display: inline-block;
+    }
+    .brand h1 {
+      font-family: "DM Serif Display", "Noto Serif TC", Georgia, serif;
+      font-size: clamp(30px, 4vw, 46px);
+      line-height: 1.1;
+      margin: 0;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+    }
+    .brand h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+    .brand .tagline {
+      margin: 12px 0 0;
+      color: var(--ink-muted);
+      font-size: 14px;
+      max-width: 320px;
+    }
+
+    /* Controls */
+    .controls {
+      background: #fffdfa;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+    .controls-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+      display: block;
+      letter-spacing: 0.04em;
+    }
+    .control-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 160px auto;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .input-wrap {
+      position: relative;
+    }
+    .input-wrap input {
+      width: 100%;
+      padding: 13px 14px 13px 42px;
+      border: 1px solid #cdc7bc;
+      border-radius: 8px;
+      font-size: 15px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--ink);
+      transition: border-color var(--transition), box-shadow var(--transition);
+      min-width: 0;
+    }
+    .input-wrap input:focus,
+    .lang-select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(31, 122, 103, 0.1);
+    }
+    .input-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #8a857d;
+      font-size: 16px;
+      pointer-events: none;
+    }
+    .lang-select {
+      padding: 12px 14px;
+      border: 1px solid #cdc7bc;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+      min-width: 0;
+    }
+    .btn-primary {
+      padding: 12px 24px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background var(--transition), transform 0.05s ease;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: center;
+    }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-primary:active { transform: translateY(1px); }
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+    .controls-meta {
+      margin-top: 10px;
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .controls-meta span { display: inline-flex; align-items: center; gap: 5px; }
+
+    /* Status bar */
+    .status-bar {
+      margin-bottom: 18px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      border: 1px solid transparent;
+      line-height: 1.5;
+    }
+    .status-bar.show { display: flex; }
+    .status-bar.info { background: #eef6fb; color: #2a5670; border-color: #d5e6f2; }
+    .status-bar.success { background: var(--accent-soft); color: #1a5c4f; border-color: #cde3da; }
+    .status-bar.error { background: var(--danger-soft); color: #8f3328; border-color: #f2d5d2; }
+    .status-bar.warn { background: #fff8e6; color: #7a5a12; border-color: #f0e2a8; }
+    .status-icon { flex-shrink: 0; margin-top: 1px; }
+    .status-text { flex: 1; min-width: 0; }
+    .status-action {
+      margin-left: auto;
+      background: none;
+      border: 1px solid currentColor;
+      color: inherit;
+      padding: 4px 10px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .status-action:hover { background: rgba(0,0,0,0.04); }
+
+    /* Main layout - asymmetric */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    .panel {
+      min-width: 0;
+    }
+    .panel-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+    .panel-title {
+      font-family: "DM Serif Display", "Noto Serif TC", Georgia, serif;
+      font-size: 24px;
+      font-weight: 400;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .panel-title .count-badge {
+      font-family: "Noto Sans TC", sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--paper-warm);
+      color: var(--ink-muted);
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      letter-spacing: 0.02em;
+    }
+    .panel-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    /* Left: player + transcript */
+    .player-shell {
+      background: #111;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #2a2a2a;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      margin-bottom: 18px;
+    }
+    .player-aspect {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background: #000;
+    }
+    .player-aspect #player,
+    .player-aspect iframe {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .player-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #a8a8a8;
+      gap: 10px;
+      padding: 24px;
+      text-align: center;
+      background: linear-gradient(180deg, #1a1a1a 0%, #111 100%);
+    }
+    .player-placeholder .ph-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 2px solid #555;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      color: #888;
+      margin-bottom: 4px;
+    }
+    .player-placeholder p { margin: 0; font-size: 14px; }
+    .player-placeholder .ph-sub { font-size: 12px; color: #777; }
+
+    .transcript-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .transcript-hint {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+    .transcript-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .meta-pill {
+      padding: 3px 8px;
+      background: var(--paper-warm);
+      border: 1px solid var(--line-light);
+      border-radius: 4px;
+      font-size: 11px;
+    }
+
+    .transcript-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fffdfa;
+      overflow: hidden;
+      max-height: 62vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+    }
+    .transcript-list::-webkit-scrollbar { width: 8px; }
+    .transcript-list::-webkit-scrollbar-track { background: #f0ebe3; }
+    .transcript-list::-webkit-scrollbar-thumb { background: #ccc4b8; border-radius: 4px; }
+
+    .t-item {
+      display: grid;
+      grid-template-columns: 64px minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: start;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line-light);
+      cursor: pointer;
+      transition: background var(--transition);
+      position: relative;
+    }
+    .t-item:last-child { border-bottom: none; }
+    .t-item:hover { background: #f8f6f1; }
+    .t-item.active {
+      background: var(--highlight);
+      box-shadow: inset 4px 0 0 #e6c84a;
+    }
+    .t-item.added .t-text {
+      /* subtle indicator that it's in study list */
+    }
+    .t-time {
+      font-size: 12px;
+      font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+      color: var(--accent);
+      font-weight: 700;
+      padding-top: 2px;
+      user-select: none;
+      letter-spacing: 0.01em;
+    }
+    .t-time:hover { text-decoration: underline; }
+    .t-text {
+      font-size: 15px;
+      line-height: 1.75;
+      color: var(--ink);
+      word-break: break-word;
+      margin: 0;
+    }
+    .t-actions {
+      padding-top: 1px;
+    }
+    .btn-add {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      border: 1px solid #cfc8bc;
+      background: #fff;
+      color: var(--ink-muted);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition);
+      flex-shrink: 0;
+    }
+    .btn-add:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .btn-add.added {
+      background: var(--accent-soft);
+      border-color: #9fcfc2;
+      color: var(--accent);
+    }
+    .btn-add:focus-visible,
+    .btn-primary:focus-visible,
+    .btn-secondary:focus-visible,
+    .btn-ghost:focus-visible,
+    .lang-select:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .empty-state {
+      padding: 40px 24px;
+      text-align: center;
+      color: var(--ink-muted);
+    }
+    .empty-state .empty-icon {
+      font-size: 28px;
+      margin-bottom: 10px;
+      opacity: 0.5;
+    }
+    .empty-state p { margin: 0 0 6px; font-size: 14px; }
+    .empty-state .empty-sub { font-size: 12px; color: #8a857d; }
+
+    /* Right: study panel */
+    .study-panel {
+      position: sticky;
+      top: 16px;
+    }
+    .study-card {
+      background: #fffdfa;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .study-card-head {
+      padding: 16px 18px 14px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, #fbf8f2 0%, #fffdfa 100%);
+    }
+    .study-card-head .panel-header {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    .study-desc {
+      margin: 10px 0 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.7;
+    }
+
+    .study-tools {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--line-light);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: #fcfaf6;
+    }
+    .tool-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-right: 4px;
+      letter-spacing: 0.03em;
+    }
+    .btn-secondary {
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid #cfc8bc;
+      background: #fff;
+      color: var(--ink);
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all var(--transition);
+      font-weight: 500;
+    }
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: #f7fbfa;
+    }
+    .btn-ghost {
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { color: var(--danger); background: #fff5f4; }
+    .tool-spacer { flex: 1; }
+
+    .study-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-height: 42vh;
+      overflow-y: auto;
+    }
+    .study-list::-webkit-scrollbar { width: 8px; }
+    .study-list::-webkit-scrollbar-track { background: #f0ebe3; }
+    .study-list::-webkit-scrollbar-thumb { background: #ccc4b8; border-radius: 4px; }
+
+    .s-item {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line-light);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: start;
+    }
+    .s-item:last-child { border-bottom: none; }
+    .s-time {
+      display: inline-block;
+      font-size: 11px;
+      font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 5px;
+      cursor: pointer;
+      background: var(--accent-soft);
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: none;
+      font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    }
+    .s-time:hover { background: #d7ebe5; }
+    .s-text {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.75;
+      color: #2f2f2b;
+      word-break: break-word;
+    }
+    .s-remove {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      color: #99938a;
+      font-size: 18px;
+      cursor: pointer;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .s-remove:hover { color: var(--danger); background: #fff5f4; }
+
+    .study-empty {
+      padding: 34px 22px;
+      text-align: center;
+      color: var(--ink-muted);
+    }
+    .study-empty p { margin: 0 0 6px; font-size: 14px; }
+    .study-empty .empty-sub { font-size: 12px; color: #8a857d; line-height: 1.7; }
+
+    .export-preview-wrap {
+      border-top: 1px solid var(--line);
+      padding: 14px 18px 18px;
+      background: #faf7f2;
+    }
+    .export-preview-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .export-preview {
+      width: 100%;
+      min-height: 96px;
+      max-height: 180px;
+      padding: 12px;
+      border: 1px solid #d8d1c6;
+      border-radius: 6px;
+      background: #fff;
+      font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.7;
+      color: #444;
+      resize: vertical;
+      white-space: pre;
+      overflow: auto;
+    }
+    .export-preview:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+    /* History */
+    .history-wrap { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #d9d2c7; }
+    .history-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; }
+    .history-title { font-size:12px; font-weight:700; color:var(--ink-muted); margin:0; }
+    .history-list { display:flex; flex-wrap:wrap; gap:8px; }
+    .history-item { border:1px solid #d8d1c6; background:#fff; color:#444; border-radius:999px; padding:6px 10px; font-size:12px; cursor:pointer; font-family:inherit; max-width:100%; }
+    .history-item:hover { border-color:#9fcfc2; background:#f6fbf9; color:#1f5f53; }
+    .history-item .hid { color:#7a766f; margin-left:6px; font-size:11px; }
+    .history-empty { font-size:12px; color:#8a857d; margin:0; }
+
+    /* Footer note */
+    .footnote {
+      margin-top: 26px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: #7a766f;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .footnote p { margin: 0; }
+    .footnote code {
+      background: #efeae2;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+
+    /* Bilingual transcript */
+    .t-translation {
+      margin-top: 6px;
+      font-size: 13px;
+      line-height: 1.7;
+      color: #5f6f6b;
+      padding-left: 2px;
+      border-left: 2px solid #d7e8e2;
+      padding-left: 10px;
+    }
+    .t-translation:empty { display: none; }
+
+    /* Karaoke word highlighting */
+    .t-text .word {
+      transition: color 0.12s ease, background-color 0.12s ease, opacity 0.12s ease;
+      border-radius: 3px;
+      padding: 0 1px;
+    }
+    .t-text .word[data-word] {
+      cursor: pointer;
+    }
+    .t-text .word[data-word]:hover {
+      background: #f1ece2;
+      box-shadow: inset 0 -2px 0 #d8c8ab;
+    }
+    .t-text .word.active-word {
+      background: #fff3d6;
+      box-shadow: inset 0 -2px 0 #d8a84e;
+      color: #6a4a00;
+    }
+    .t-text .word.spoken {
+      color: #1f6a5a;
+    }
+    .t-text .word.current {
+      color: #0f3f36;
+      background: #dff1ea;
+      box-shadow: inset 0 -2px 0 #7fc5ad;
+      font-weight: 700;
+    }
+    .t-text .word.upcoming {
+      color: #7a7a74;
+    }
+    .t-item.active .t-text .word.upcoming {
+      color: #8a8578;
+    }
+
+    /* TOPIK badges */
+    .topik-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .topik-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      line-height: 1.4;
+      border: 1px solid #d8d1c6;
+      background: #f8f5ef;
+      color: #5b564f;
+    }
+    .topik-tag .lv {
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      color: #fff;
+      background: #888;
+    }
+    button.topik-tag { cursor: pointer; font-family: inherit; }
+    button.topik-tag:hover { filter: brightness(0.98); border-color: #bfcfc8; }
+    button.topik-tag:hover .zh,
+    button.topik-tag:focus .zh,
+    button.topik-tag.show-zh .zh { display: inline !important; }
+    button.topik-tag:hover .wd,
+    button.topik-tag:focus .wd,
+    button.topik-tag.show-zh .wd { opacity: 0.75; }
+    button.topik-tag.active-word { outline: 2px solid #7fc5ad; background: #eef8f4; }
+
+    .word-detail-card {
+      margin-top: 12px;
+      border: 1px solid #d6e6df;
+      background: #f7fbf9;
+      border-radius: 10px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(31,42,40,0.05);
+    }
+    .wd-head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:10px; }
+    .wd-word { font-size: 24px; font-weight: 700; color: #1f4f45; line-height:1.2; margin:0; }
+    .wd-zh { font-size: 15px; color: #2f2f2b; margin-top:4px; }
+    .wd-meta { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    .wd-pill { font-size:11px; padding:3px 8px; border-radius:999px; background:#fff; border:1px solid #d8d1c6; color:#5a564f; }
+    .wd-pill.pos { background:#eef5e8; border-color:#d5e3c8; color:#4f6a3a; }
+    .wd-actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .btn-speak { padding:7px 10px; border-radius:6px; border:1px solid #bcd8ce; background:#fff; color:#1f6a5a; font-size:12px; cursor:pointer; font-family:inherit; }
+    .btn-speak:hover { background:#edf8f4; }
+    .wd-example { margin-top:10px; padding-top:10px; border-top:1px dashed #d7e4de; }
+    .wd-label { font-size:11px; font-weight:700; color:#6b6760; margin-bottom:6px; }
+    .wd-ex-ko { font-size:14px; color:#1f2a28; line-height:1.7; margin:0; }
+    .wd-ex-zh { font-size:13px; color:#66625b; line-height:1.7; margin:4px 0 0; }
+    .wd-note { font-size:12px; color:#7a766f; margin-top:8px; line-height:1.7; }
+    .topik-tag.lv-1 .lv, .topik-tag.lv-2 .lv { background: #3b9b7a; }
+    .topik-tag.lv-3 .lv, .topik-tag.lv-4 .lv { background: #3a7fbd; }
+    .topik-tag.lv-5 .lv, .topik-tag.lv-6 .lv { background: #c46a2b; }
+
+    .topik-tag.lv-b1 .lv { background: #3b9b7a; }
+    .topik-tag.lv-b2 .lv { background: #3a7fbd; }
+    .topik-tag.lv-c1 .lv { background: #8a5fb8; }
+    .topik-tag.lv-c2 .lv { background: #c46a2b; }
+    .study-topik-summary {
+      margin-top: 8px;
+      font-size: 11px;
+      color: #7a766f;
+    }
+    .topik-panel {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line-light);
+      background: #fbf9f5;
+    }
+    .topik-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .topik-summary {
+      max-height: 180px;
+      overflow-y: auto;
+    }
+    .topik-groups { display: flex; flex-direction: column; gap: 10px; }
+    .topik-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-start; }
+    .topik-group-label { font-size: 11px; font-weight: 700; color: #666; min-width: 62px; padding-top: 4px; }
+    .topik-empty { font-size: 12px; color: #7a766f; margin: 0; line-height: 1.7; }
+
+    /* Responsive */
+    @media (max-width: 1120px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+        gap: 20px;
+      }
+    }
+    @media (max-width: 920px) {
+      .masthead {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+      .brand .tagline { max-width: none; }
+      .workspace {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+      .study-panel { position: static; }
+      .transcript-list { max-height: 48vh; }
+      .study-list { max-height: 40vh; }
+    }
+    @media (max-width: 700px) {
+      .page { padding: 20px 16px 32px; }
+      .control-row {
+        grid-template-columns: 1fr;
+      }
+      .btn-primary { width: 100%; }
+      .controls { padding: 16px; }
+      .t-item {
+        grid-template-columns: 56px minmax(0, 1fr) auto;
+        padding: 10px 10px;
+        gap: 8px;
+      }
+      .t-text { font-size: 14px; }
+      .panel-title { font-size: 22px; }
+      .footnote { flex-direction: column; }
+    }
+    @media (max-width: 420px) {
+      .t-item {
+        grid-template-columns: 52px minmax(0, 1fr) auto;
+      }
+      .btn-add { width: 28px; height: 28px; }
+      .export-preview { min-height: 80px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <div class="brand">
+        <p class="brand-kicker">YouTube Transcript Studio</p>
+        <h1>逐字稿<em>學習台</em></h1>
+        <p class="tagline">抓取字幕、跟著時間軸聽讀，收錄重點句子並匯出成可複習的字卡格式。</p>
+      </div>
+
+      <div class="controls">
+        <label class="controls-label" for="urlInput">YouTube 影片網址</label>
+        <div class="control-row">
+          <div class="input-wrap">
+            <span class="input-icon" aria-hidden="true">▶</span>
+            <input id="urlInput" type="text" placeholder="貼上 YouTube 連結，例如 https://www.youtube.com/watch?v=..." autocomplete="off" spellcheck="false" />
+          </div>
+          <select id="langSelect" class="lang-select" aria-label="字幕語言">
+            <option value="en">English (en)</option>
+            <option value="zh-Hant">繁體中文 (zh-Hant)</option>
+            <option value="zh-Hans">简体中文 (zh-Hans)</option>
+            <option value="ja">日本語 (ja)</option>
+            <option value="ko">한국어 (ko)</option>
+            <option value="es">Español (es)</option>
+            <option value="fr">Français (fr)</option>
+            <option value="de">Deutsch (de)</option>
+          </select>
+          <button id="fetchBtn" class="btn-primary" type="button">
+            <span class="btn-icon" aria-hidden="true">↓</span>
+            <span class="btn-text">抓取字幕</span>
+          </button>
+        </div>
+        <div class="controls-meta">
+          <span>後端 API：<code id="apiBaseLabel">http://127.0.0.1:8000</code></span>
+          <span>提示：點擊左側句子可跳轉影片時間</span>
+        </div>
+        <div class="history-wrap">
+          <div class="history-head">
+            <p class="history-title">最近抓取紀錄（本機保存）</p>
+            <button id="clearHistoryBtn" class="btn-ghost" type="button" style="padding:4px 8px;">清除紀錄</button>
+          </div>
+          <div id="historyList" class="history-list">
+            <p class="history-empty">尚無紀錄</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div id="statusBar" class="status-bar" role="status" aria-live="polite">
+      <span class="status-icon" id="statusIcon"></span>
+      <span class="status-text" id="statusText"></span>
+      <button id="statusAction" class="status-action" type="button" style="display:none;"></button>
+    </div>
+
+    <main class="workspace">
+      <!-- Left: player + transcript -->
+      <section class="panel transcript-panel" aria-labelledby="transcriptTitle">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title" id="transcriptTitle">逐字稿 <span class="count-badge" id="transcriptCount">0 句</span></h2>
+          </div>
+          <p class="panel-sub" id="transcriptSource">尚未載入</p>
+        </div>
+
+        <div class="player-shell">
+          <div class="player-aspect">
+            <div id="playerPlaceholder" class="player-placeholder">
+              <div class="ph-icon">▶</div>
+              <p>播放器會在載入影片後顯示</p>
+              <p class="ph-sub">支援點擊逐字稿跳轉到指定秒數</p>
+            </div>
+            <div id="player"></div>
+          </div>
+        </div>
+
+        <div class="transcript-toolbar">
+          <p class="transcript-hint">點擊句子跳轉播放時間；播放時會卡拉OK式逐字高亮。按右側「＋」收錄到學習清單。</p>
+          <div class="transcript-meta">
+            <span class="meta-pill" id="currentTimeLabel">00:00</span>
+          </div>
+        </div>
+
+        <ul id="transcriptList" class="transcript-list" aria-label="逐字稿清單">
+          <li class="empty-state">
+            <div class="empty-icon">☷</div>
+            <p>還沒有逐字稿</p>
+            <p class="empty-sub">貼上 YouTube 網址並按「抓取字幕」，或先載入預覽資料測試介面。</p>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Right: study list -->
+      <aside class="panel study-panel" aria-labelledby="studyTitle">
+        <div class="study-card">
+          <div class="study-card-head">
+            <div class="panel-header">
+              <h2 class="panel-title" id="studyTitle">學習清單 <span class="count-badge" id="studyCount">0 句</span></h2>
+            </div>
+            <p class="study-desc">把想重複練習的句子收錄在這裡。匯出時會產生雙欄格式，可直接貼到 Anki、Excel、Notion 或其他複習工具。</p>
+          </div>
+
+          <div class="topik-panel">
+            <div class="topik-panel-head">
+              <span class="tool-label" id="vocabPanelTitle">單字分級（逐字稿自動偵測，點單字看詳情）</span>
+              <span class="meta-pill" id="topikCount">0 個</span>
+            </div>
+            <div id="topikSummary" class="topik-summary">
+              <p class="topik-empty">抓取逐字稿後，這裡會自動列出偵測到的 TOPIK 單字。</p>
+            </div>
+            <div id="wordDetailCard" class="word-detail-card" style="display:none;"></div>
+          </div>
+
+          <div class="study-tools">
+            <span class="tool-label">匯出</span>
+            <button id="exportTabBtn" class="btn-secondary" type="button" title="以 Tab 分隔（適合 Anki / Excel）">複製 Tab 分隔</button>
+            <button id="exportPipeBtn" class="btn-secondary" type="button" title="以 | 分隔">複製 | 分隔</button>
+            <span class="tool-spacer"></span>
+            <button id="clearStudyBtn" class="btn-ghost" type="button" title="清空學習清單">清空</button>
+          </div>
+
+          <ul id="studyList" class="study-list" aria-label="學習清單">
+            <li class="study-empty">
+              <p>尚未收錄句子</p>
+              <p class="empty-sub">在左側逐字稿按「＋」加入。<br />收錄後可一鍵匯出雙欄文字。</p>
+            </li>
+          </ul>
+
+          <div class="export-preview-wrap">
+            <div class="export-preview-label">
+              <span>匯出預覽（雙欄：原文 + 中文對照/時間）</span>
+              <span id="exportFormatLabel">Tab 分隔</span>
+            </div>
+            <textarea id="exportPreview" class="export-preview" readonly placeholder="收錄句子後，這裡會顯示可匯出的純文字內容。"></textarea>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="footnote">
+      <p>本機 MVP：前端單頁 + FastAPI 後端。後端預設位址 <code>http://127.0.0.1:8000</code>。<span style="color:#888;">（前端版本：word-detail-v6）</span></p>
+      <p>若播放器出現「錯誤 153」，請勿用 file:// 直接開啟；請在 frontend 資料夾執行 <code>python -m http.server 5500</code> 後開啟 <code>http://127.0.0.1:5500</code>。</p>
+    </footer>
+  </div>
+
+  <script>
+    // =========================
+    // Config & State
+    // =========================
+    // 本機開發：前端(5500) -> 後端(8000)；部署/由後端託管時：同源
+    const API_BASE = ((location.hostname === 'localhost' || location.hostname === '127.0.0.1') && location.port && location.port !== '8000')
+      ? 'http://127.0.0.1:8000'
+      : '';
+    const IS_STATIC_HOST = location.protocol === 'file:' || location.hostname.endsWith('github.io');
+    const MOCK_DATA = {
+      video_id: "jNQXAC9IVRw",
+      lang: "en",
+      trans_lang: "zh-Hant",
+      source: "preview-mock",
+      title: "Me at the zoo (Preview)",
+      items: [
+        { start: 0.0, duration: 2.0, text: "All right, so here we are in front of the elephants.", translation: "好，我們現在在大象前面。" },
+        { start: 2.0, duration: 4.0, text: "The cool thing about these guys is that they have really, really, really long trunks.", translation: "這些傢伙很酷的地方是牠們有非常、非常、非常長的鼻子。" },
+        { start: 6.0, duration: 3.5, text: "And that's, that's cool.", translation: "這真的很酷。" },
+        { start: 9.5, duration: 3.5, text: "And that's pretty much all there is to say.", translation: "差不多就是這樣，沒什麼好說的了。" }
+      ]
+    };
+
+    const state = {
+      player: null,
+      playerReady: false,
+      pendingVideoId: null,
+      transcript: [],
+      currentVideoId: "",
+      activeIndex: -1,
+      studyItems: [],
+      pollTimer: null,
+      lastExportSeparator: "\t",
+      isPreviewMode: false
+    };
+
+    // =========================
+    // DOM
+    // =========================
+    const urlInput = document.getElementById("urlInput");
+    const langSelect = document.getElementById("langSelect");
+    const fetchBtn = document.getElementById("fetchBtn");
+    const statusBar = document.getElementById("statusBar");
+    const statusIcon = document.getElementById("statusIcon");
+    const statusText = document.getElementById("statusText");
+    const statusAction = document.getElementById("statusAction");
+    const transcriptList = document.getElementById("transcriptList");
+    const transcriptCount = document.getElementById("transcriptCount");
+    const transcriptSource = document.getElementById("transcriptSource");
+    const studyList = document.getElementById("studyList");
+    const studyCount = document.getElementById("studyCount");
+    const exportPreview = document.getElementById("exportPreview");
+    const exportFormatLabel = document.getElementById("exportFormatLabel");
+    const currentTimeLabel = document.getElementById("currentTimeLabel");
+    const playerPlaceholder = document.getElementById("playerPlaceholder");
+
+    // =========================
+    // Utilities
+    // =========================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatTime(seconds) {
+      const s = Math.max(0, Math.floor(Number(seconds) || 0));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      if (h > 0) return h + ":" + String(m).padStart(2, "0") + ":" + String(sec).padStart(2, "0");
+      return String(m).padStart(2, "0") + ":" + String(sec).padStart(2, "0");
+    }
+
+    function extractVideoId(input) {
+      const raw = (input || "").trim();
+      if (!raw) return "";
+      // direct ID
+      if (/^[A-Za-z0-9_-]{11}$/.test(raw)) return raw;
+      try {
+        const u = new URL(raw);
+        const host = (u.hostname || "").toLowerCase();
+        if (host === "youtu.be" || host === "www.youtu.be") {
+          const id = u.pathname.replace(/^\//, "").split("/")[0];
+          if (/^[A-Za-z0-9_-]{11}$/.test(id)) return id;
+        }
+        if (host.endsWith("youtube.com")) {
+          const v = u.searchParams.get("v");
+          if (v && /^[A-Za-z0-9_-]{11}$/.test(v)) return v;
+          const m = u.pathname.match(/^\/(shorts|embed|live|v)\/([A-Za-z0-9_-]{11})/);
+          if (m) return m[2];
+        }
+        const v = u.searchParams.get("v");
+        if (v && /^[A-Za-z0-9_-]{11}$/.test(v)) return v;
+      } catch (e) {
+        // not a URL
+      }
+      return "";
+    }
+
+    function showStatus(message, type, actionLabel, actionFn) {
+      statusBar.className = "status-bar show " + (type || "info");
+      const icons = { info: "ℹ", success: "✓", error: "!", warn: "⚠" };
+      statusIcon.textContent = icons[type] || icons.info;
+      statusText.textContent = message;
+      if (actionLabel && typeof actionFn === "function") {
+        statusAction.style.display = "inline-flex";
+        statusAction.textContent = actionLabel;
+        statusAction.onclick = actionFn;
+      } else {
+        statusAction.style.display = "none";
+        statusAction.onclick = null;
+      }
+    }
+
+    function hideStatus() {
+      statusBar.className = "status-bar";
+      statusText.textContent = "";
+      statusAction.style.display = "none";
+      statusAction.onclick = null;
+    }
+
+    function setLoading(loading) {
+      fetchBtn.disabled = loading;
+      fetchBtn.querySelector(".btn-text").textContent = loading ? "抓取中..." : "抓取字幕";
+      fetchBtn.querySelector(".btn-icon").textContent = loading ? "…" : "↓";
+    }
+
+    function studyKey(videoId, start, text) {
+      return videoId + "|" + start + "|" + text;
+    }
+
+    // --- TOPIK vocab (embedded MVP subset; extendable) ---
+// format: { word: [level, zh, pos, example_ko, example_zh] }
+    const TOPIK_VOCAB = {"안녕하다":[1,"你好；平安","形容詞","안녕하세요? 오늘 기분이 좋아요.","你好嗎？今天心情很好。"],"감사하다":[1,"感謝","動詞","도와주셔서 감사합니다.","謝謝你的幫忙。"],"고맙다":[1,"謝謝、感激","形容詞","친절하게 알려 줘서 고마워요.","謝謝你親切地告訴我。"],"미안하다":[1,"抱歉、對不起","形容詞","늦어서 미안해요.","抱歉我遲到了。"],"네":[1,"是、對","感嘆詞","네, 알겠습니다.","是，我知道了。"],"아니요":[1,"不是","感嘆詞","아니요, 괜찮아요.","不，沒關係。"],"이름":[1,"名字","名詞","이름이 어떻게 되세요?","請問您叫什麼名字？"],"사람":[1,"人","名詞","길에 사람이 많아요.","路上人很多。"],"남자":[1,"男人","名詞","그 남자는 제 선생님이에요.","那位男士是我的老師。"],"여자":[1,"女人","名詞","그 여자는 한국 사람이에요.","那位女士是韓國人。"],"친구":[1,"朋友","名詞","친구와 같이 점심을 먹었어요.","我和朋友一起吃了午餐。"],"선생님":[1,"老師","名詞","선생님이 질문에 대답해 주셨어요.","老師回答了問題。"],"학생":[1,"學生","名詞","학생들이 교실에서 공부해요.","學生們在教室學習。"],"학교":[1,"學校","名詞","매일 아침 학교에 가요.","我每天早上去學校。"],"집":[1,"家","名詞","수업 후에 집에 돌아왔어요.","下課後回家了。"],"나라":[1,"國家","名詞","여러 나라에서 온 사람들이 있어요.","有來自許多國家的人。"],"한국":[1,"韓國","名詞","저는 한국에서 한국어를 배웠어요.","我在韓國學了韓語。"],"한국어":[1,"韓語","名詞","한국어를 매일 공부해요.","我每天學韓語。"],"영어":[1,"英語","名詞","영어도 조금 할 수 있어요.","我也會一點英文。"],"물":[1,"水","名詞","목이 말라서 물을 마셨어요.","口渴了所以喝了水。"],"음식":[1,"食物","名詞","이 음식은 정말 맛있어요.","這個食物真的很好吃。"],"밥":[1,"飯","名詞","아침에 밥을 먹었어요.","早上吃了飯。"],"책":[1,"書","名詞","도서관에서 책을 읽었어요.","我在圖書館讀書。"],"전화":[1,"電話","名詞","친구에게 전화를 했어요.","我打電話給朋友。"],"시간":[1,"時間","名詞","시간이 정말 빨리 가요.","時間真的過得很快。"],"오늘":[1,"今天","副詞","오늘 날씨가 좋아요.","今天天氣很好。"],"내일":[1,"明天","副詞","내일 다시 만나요.","明天再見面。"],"어제":[1,"昨天","副詞","어제 영화를 봤어요.","我昨天看了電影。"],"지금":[1,"現在","副詞","지금 뭐 해요?","你現在在做什麼？"],"여기":[1,"這裡","代名詞","여기에 앉으세요.","請坐這裡。"],"저기":[1,"那裡","代名詞","저기에 은행이 있어요.","那裡有銀行。"],"어디":[1,"哪裡","代名詞","화장실이 어디예요?","洗手間在哪裡？"],"무엇":[1,"什麼","代名詞","이것은 무엇이에요?","這是什麼？"],"누구":[1,"誰","代名詞","저 사람은 누구예요?","那個人是誰？"],"왜":[1,"為什麼","副詞","왜 늦었어요?","為什麼遲到了？"],"어떻게":[1,"怎麼、如何","副詞","이거 어떻게 해요?","這個要怎麼做？"],"크다":[1,"大","形容詞","이 가방은 너무 커요.","這個包包太大了。"],"작다":[1,"小","形容詞","이 방은 조금 작아요.","這個房間有點小。"],"많다":[1,"多","形容詞","사람이 정말 많아요.","人真的很多。"],"적다":[1,"少","形容詞","오늘은 손님이 적어요.","今天客人很少。"],"좋다":[1,"好、喜歡","形容詞","이 생각은 정말 좋아요.","這個想法真的很好。"],"나쁘다":[1,"壞、不好","形容詞","날씨가 나빠요.","天氣不好。"],"같다":[1,"一樣、相同","形容詞","우리 생각이 같아요.","我們的想法一樣。"],"다르다":[1,"不同","形容詞","사람마다 생각이 달라요.","每個人的想法都不同。"],"가다":[1,"去","動詞","내일 부산에 가요.","明天去釜山。"],"오다":[1,"來","動詞","친구가 집에 왔어요.","朋友來我家了。"],"보다":[1,"看","動詞","주말에 영화를 봐요.","週末看電影。"],"먹다":[1,"吃","動詞","점심에 비빔밥을 먹어요.","午餐吃拌飯。"],"마시다":[1,"喝","動詞","물을 많이 마셔요.","多喝水。"],"자다":[1,"睡覺","動詞","어제 일찍 잤어요.","昨天很早睡。"],"일어나다":[1,"起床、起來","動詞","매일 7시에 일어나요.","我每天七點起床。"],"하다":[1,"做","動詞","숙제를 지금 해요.","我現在做作業。"],"되다":[1,"成為、可以","動詞","한국어 실력이 많이 늘었어요.","韓語能力進步了很多。"],"있다":[1,"有、在","動詞/形容詞","가방 안에 책이 있어요.","包包裡有書。"],"없다":[1,"沒有、不在","動詞/形容詞","지갑에 돈이 없어요.","錢包裡沒有錢。"],"말하다":[1,"說","動詞","천천히 말해 주세요.","請慢慢說。"],"알다":[1,"知道","動詞","그 사람을 잘 알아요.","我很了解那個人。"],"모르다":[1,"不知道","動詞","그 답을 몰라요.","我不知道那個答案。"],"사랑하다":[1,"愛","動詞","가족을 사랑해요.","我愛我的家人。"],"공부하다":[1,"學習、讀書","動詞","도서관에서 공부해요.","我在圖書館讀書。"],"일하다":[1,"工作","動詞","회사에서 일해요.","我在公司工作。"],"주다":[1,"給","動詞","친구에게 선물을 줬어요.","我送了禮物給朋友。"],"받다":[1,"收到、得到","動詞","이메일을 받았어요.","我收到了電子郵件。"],"사다":[1,"買","動詞","시장에서 과일을 샀어요.","我在市場買了水果。"],"살다":[1,"住、生活","動詞","저는 서울에 살아요.","我住在首爾。"],"쓰다":[1,"寫、用","動詞","일기를 써요.","我寫日記。"],"읽다":[1,"讀","動詞","신문을 읽어요.","我看報紙。"],"듣다":[1,"聽","動詞","음악을 들어요.","我聽音樂。"],"나":[1,"我","代名詞","나는 오늘 학교에 갔어.","我今天去了學校。"],"너":[1,"你","代名詞","너는 뭐 먹고 싶어?","你想吃什麼？"],"우리":[1,"我們","代名詞","우리는 같은 반이에요.","我們是同一班。"],"저":[1,"我(謙稱)/那","代名詞","저는 한국어를 배우고 있어요.","我正在學韓語。"],"그":[1,"那/他","代名詞","그는 제 친구예요.","他是我的朋友。"],"이":[1,"(主格助詞)","代名詞","이것은 제 가방이에요.","這是我的包包。"],"것":[1,"東西","代名詞","좋은 것을 골랐어요.","我選了好的東西。"],"수":[1,"數/能夠","名詞","한국어를 조금 할 수 있어요.","我會說一點韓語。"],"년":[1,"年","名詞","저는 한국에 1년 동안 살았어요.","我在韓國住了一年。"],"월":[1,"月","名詞","다음 달에 여행을 갈 거예요.","下個月要去旅行。"],"일":[1,"日/事","名詞","오늘 할 일이 많아요.","今天有很多事要做。"],"시":[1,"點/時","名詞","회의는 세 시에 시작해요.","會議三點開始。"],"분":[1,"分/位","名詞","이분은 제 한국어 선생님이에요.","這位是我的韓語老師。"],"전":[1,"前","名詞","식사 전에 손을 씻었어요.","吃飯前洗了手。"],"후":[1,"後","名詞","운동 후에 물을 마셨어요.","運動後喝了水。"],"위":[1,"上面","名詞","책상 위에 휴대폰이 있어요.","書桌上有手機。"],"아래":[1,"下面","名詞","다리 아래에 강이 있어요.","橋下有河。"],"앞":[1,"前面","名詞","집 앞에서 기다릴게요.","我會在家門口等。"],"뒤":[1,"後面","名詞","학교 뒤에 공원이 있어요.","學校後面有公園。"],"안":[1,"裡面/不","名詞","가방 안에 지갑이 있어요.","包包裡有錢包。"],"밖":[1,"外面","名詞","밖에 비가 와요.","外面在下雨。"],"같이":[1,"一起","副詞","우리 같이 가요.","我們一起去。"],"또":[1,"又/再","副詞","또 만나요.","再見。"],"더":[1,"更","副詞","물을 더 주세요.","請再給我一些水。"],"매우":[1,"非常","副詞","이 문제는 매우 중요해요.","這個問題非常重要。"],"아주":[1,"很/非常","副詞","오늘은 아주 추워요.","今天非常冷。"],"조금":[1,"一點","副詞","조금만 기다려 주세요.","請稍等一下。"],"정말":[1,"真的","副詞","이 음식은 정말 맛있어요.","這個食物真的很好吃。"],"너무":[1,"太","副詞","가방이 너무 무거워요.","包包太重了。"],"입니다":[1,"是(敬語)","動詞","저는 한국어 학생입니다.","我是韓語學生。"],"습니다":[1,"(敬語敘述語尾)","語尾","저는 매일 한국어를 공부합니다.","我每天學習韓語。"],"에서":[1,"在(場所)/從","助詞","도서관에서 공부해요.","我在圖書館學習。"],"에게":[1,"給/對","助詞","친구에게 선물을 줬어요.","我送了禮物給朋友。"],"도":[1,"也","助詞","저도 가고 싶어요.","我也想去。"],"하고":[1,"和/跟","助詞","엄마하고 시장에 갔어요.","我和媽媽去了市場。"],"와":[1,"和","助詞","빵과 우유를 샀어요.","我買了麵包和牛奶。"],"과":[1,"和","助詞","친구과 같이 공부했어요.","我和朋友一起學習了。"],"의":[1,"的","助詞","이것은 친구의 책이에요.","這是朋友的書。"],"은":[1,"(主題助詞)","助詞","이 책은 재미있어요.","這本書很有趣。"],"는":[1,"(主題助詞)","助詞","저는 학생이에요.","我是學生。"],"이가":[1,"(主格助詞)","助詞","비가 와요.","下雨了。"],"가":[1,"(主格助詞)","助詞","친구가 전화를 했어요.","朋友打了電話。"],"을":[1,"(受格助詞)","助詞","저는 빵을 먹어요.","我吃麵包。"],"를":[1,"(受格助詞)","助詞","저는 물을 마셔요.","我喝水。"],"이다":[1,"是","動詞","저는 학생이에요.","我是學生。"],"아니다":[1,"不是","動詞","이건 제 것이 아니에요.","這不是我的東西。"],"그래서":[2,"所以","連接詞","비가 와서 집에 있었어요.","因為下雨，所以我待在家。"],"그러나":[2,"但是","連接詞","비가 왔어요. 그러나 경기는 계속됐어요.","下雨了，但比賽繼續進行。"],"그리고":[2,"而且/然後","連接詞","저는 밥을 먹었어요. 그리고 커피를 마셨어요.","我吃了飯，然後喝了咖啡。"],"그런데":[2,"可是/然而","連接詞","문을 열었어요. 그런데 아무도 없었어요.","我打開門，可是沒有人。"],"하지만":[2,"但是","連接詞","피곤하지만 계속 공부했어요.","雖然累，但還是繼續學習了。"],"그러면":[2,"那麼","連接詞","지금 갈까요? 그러면 같이 가요.","現在走嗎？那我們一起走吧。"],"왜냐하면":[2,"因為","連接詞","집에 있었어요. 왜냐하면 비가 왔기 때문이에요.","我待在家裡，因為下雨了。"],"때문에":[2,"因為","連接詞","비 때문에 약속을 취소했어요.","因為下雨取消了約定。"],"만약":[2,"如果","連接詞","만약 시간이 있으면 같이 가요.","如果有時間就一起去吧。"],"이미":[2,"已經","副詞","그 소식은 이미 들었어요.","那個消息已經聽過了。"],"아직":[2,"還","副詞","아직 시간이 있어요.","還有時間。"],"벌써":[2,"已經","副詞","벌써 12시예요.","已經十二點了。"],"자주":[2,"常常","副詞","저는 도서관에 자주 가요.","我常去圖書館。"],"가끔":[2,"偶爾","副詞","가끔 영화관에 가요.","我偶爾去電影院。"],"항상":[2,"總是","副詞","저는 항상 일찍 일어나요.","我總是早起。"],"보통":[2,"通常","副詞","저는 보통 7시에 일어나요.","我通常七點起床。"],"다시":[2,"再/重新","副詞","한 번 더 다시 말해 주세요.","請再說一次。"],"먼저":[2,"先","副詞","먼저 숙제를 했어요.","我先做了作業。"],"바로":[2,"立刻/正是","副詞","학교가 바로 옆에 있어요.","學校就在旁邊。"],"거의":[2,"幾乎","副詞","숙제를 거의 다 했어요.","作業幾乎都做完了。"],"특히":[2,"特別","副詞","저는 특히 한국 음악을 좋아해요.","我特別喜歡韓國音樂。"],"물론":[2,"當然","副詞","물론 도와줄 수 있어요.","當然可以幫你。"],"사실":[2,"事實","名詞","그건 사실이 아니에요.","那不是事實。"],"문제":[2,"問題","名詞","이 문제는 생각보다 복잡해요.","這個問題比想像中複雜。"],"생각":[2,"想法、思考","名詞","그것에 대해 어떻게 생각해요?","你對那件事怎麼想？"],"느낌":[2,"感覺","名詞","이 집은 좋은 느낌이 있어요.","這個家給人很好的感覺。"],"마음":[2,"心","名詞","마음이 따뜻한 사람이에요.","是個心地溫暖的人。"],"의미":[2,"意義","名詞","이 단어의 의미를 알아요?","你知道這個單字的意思嗎？"],"이유":[2,"理由","名詞","늦은 이유를 설명했어요.","說明了遲到的理由。"],"방법":[2,"方法","名詞","좋은 공부 방법을 찾고 있어요.","我在找好的學習方法。"],"시작":[2,"開始","名詞","수업이 9시에 시작해요.","課程九點開始。"],"끝":[2,"結束","名詞","드라마가 드디어 끝났어요.","電視劇終於結束了。"],"준비":[2,"準備","名詞","여행 준비를 다 했어요.","旅行準備都做好了。"],"필요":[2,"需要","名詞","도움이 필요하면 말해 주세요.","如果需要幫忙請告訴我。"],"중요":[2,"重要","名詞/形容詞","건강은 정말 중요해요.","健康真的很重要。"],"가능":[2,"可能","名詞","온라인으로도 신청이 가능해요.","也可以線上申請。"],"사용하다":[2,"使用","動詞","이 앱을 자주 사용해요.","我常使用這個App。"],"이용하다":[2,"利用","動詞","지하철을 이용해요.","我搭地鐵。"],"이야기하다":[2,"聊天/說","動詞","친구와 여행 이야기를 했어요.","和朋友聊了旅行的事。"],"설명하다":[2,"說明","動詞","선생님이 문제를 쉽게 설명해 주셨어요.","老師把問題解釋得很簡單。"],"질문하다":[2,"提問","動詞","수업 시간에 학생이 질문했어요.","學生在上課時提問了。"],"대답하다":[2,"回答","動詞","질문에 바로 대답했어요.","立刻回答了問題。"],"느끼다":[2,"感覺到","動詞/形容詞","행복을 느껴요.","我感到幸福。"],"믿다":[2,"相信","動詞/形容詞","저는 당신을 믿어요.","我相信你。"],"기다리다":[2,"等待","動詞/形容詞","여기서 잠깐 기다려 주세요.","請在這裡稍等一下。"],"찾다":[2,"找","動詞/形容詞","안경을 찾고 있어요.","我在找眼鏡。"],"만들다":[2,"製作","動詞/形容詞","엄마가 케이크를 만들었어요.","媽媽做了蛋糕。"],"바꾸다":[2,"改變/換","動詞/形容詞","약속 시간을 바꿔요.","我改約時間。"],"도와주다":[2,"幫忙","動詞/形容詞","친구가 이사를 도와줬어요.","朋友幫忙搬家了。"],"배우다":[2,"學","動詞/形容詞","학교에서 한국어를 배워요.","我在學校學韓語。"],"가르치다":[2,"教","動詞/形容詞","한국어를 가르쳐요.","我教韓語。"],"여행하다":[2,"旅行","動詞","방학 때 제주도를 여행했어요.","放假時去了濟州島旅行。"],"운동하다":[2,"運動","動詞","건강을 위해 매일 운동해요.","為了健康每天運動。"],"좋아하다":[2,"喜歡","動詞","저는 한국 드라마를 좋아해요.","我喜歡韓劇。"],"싫어하다":[2,"討厭","動詞","저는 매운 음식을 싫어해요.","我討厭辣的食物。"],"쉽다":[2,"容易","動詞/形容詞","이 문제는 쉬워요.","這個問題很簡單。"],"어렵다":[2,"困難","動詞/形容詞","한국어 문법은 조금 어려워요.","韓語語法有點難。"],"빠르다":[2,"快","動詞/形容詞","이 기차는 정말 빨라요.","這班火車真的很快。"],"느리다":[2,"慢","動詞/形容詞","인터넷이 좀 느려요.","網路有點慢。"],"높다":[2,"高","動詞/形容詞","이 산은 정말 높아요.","這座山真的很高。"],"낮다":[2,"低","動詞/形容詞","오늘은 기온이 낮아요.","今天氣溫很低。"],"길다":[2,"長","動詞/形容詞","이 길은 생각보다 길어요.","這條路比想像中長。"],"짧다":[2,"短","動詞/形容詞","이 치마는 조금 짧아요.","這條裙子有點短。"],"새롭다":[2,"新","動詞/形容詞","새로운 아이디어가 있어요.","有新的想法。"],"오래되다":[2,"舊/久","動詞","이 컴퓨터는 오래됐어요.","這台電腦很舊了。"],"비싸다":[2,"貴","動詞/形容詞","이 식당은 조금 비싸요.","這家餐廳有點貴。"],"싸다":[2,"便宜","動詞/形容詞","이 가게는 가격이 싸요.","這家店價格便宜。"],"예쁘다":[2,"漂亮","動詞/形容詞","이 꽃이 정말 예뻐요.","這朵花真的很漂亮。"],"아름답다":[2,"美麗","動詞/形容詞","제주도 경치가 아름다워요.","濟州島的風景很美。"],"재미있다":[2,"有趣","動詞/形容詞","이 영화는 정말 재미있어요.","這部電影真的很有趣。"],"재미없다":[2,"無聊","動詞/形容詞","그 이야기는 별로 재미없었어요.","那個故事不太有趣。"],"행복하다":[2,"幸福","動詞","가족과 함께 있어서 행복해요.","和家人在一起很幸福。"],"슬프다":[2,"悲傷","動詞/形容詞","슬픈 영화를 보고 울었어요.","看了悲傷的電影哭了。"],"춥다":[2,"冷","動詞/形容詞","겨울에는 날씨가 추워요.","冬天很冷。"],"덥다":[2,"熱","動詞/形容詞","오늘은 날씨가 너무 더워요.","今天天氣太熱了。"],"가족":[2,"家人、家庭","名詞","우리 가족은 네 명이에요.","我們家有四個人。"],"아버지":[2,"父親","名詞","아버지는 회사에 계세요.","爸爸在公司。"],"어머니":[2,"母親","名詞","어머니는 요리를 잘하세요.","媽媽很會做菜。"],"부모":[2,"父母","名詞","부모님께 자주 연락해요.","我常聯絡父母。"],"형":[2,"哥哥(男稱)","名詞","형은 대학생이에요.","哥哥是大學生。"],"누나":[2,"姐姐(男稱)","名詞","누나가 저를 도와줬어요.","姐姐幫了我。"],"언니":[2,"姐姐(女稱)","名詞","언니와 같이 쇼핑했어요.","我和姐姐一起去購物了。"],"오빠":[2,"哥哥(女稱)","名詞","오빠가 맛있는 음식을 사 줬어요.","哥哥請我吃了好吃的食物。"],"동생":[2,"弟弟/妹妹","名詞","동생이 아직 어려요.","弟弟/妹妹還小。"],"아이":[2,"小孩","名詞","아이가 공원에서 놀고 있어요.","孩子在公園玩。"],"아기":[2,"嬰兒","名詞","아기가 잠을 자고 있어요.","嬰兒在睡覺。"],"회사":[2,"公司","名詞","아버지는 회사에 다녀요.","爸爸在公司上班。"],"직장":[2,"職場","名詞","직장이 집에서 가까워요.","職場離家很近。"],"병원":[2,"醫院","名詞","감기에 걸려서 병원에 갔어요.","感冒了所以去了醫院。"],"은행":[2,"銀行","名詞","은행에서 돈을 찾았어요.","我在銀行領了錢。"],"가게":[2,"商店","名詞","가게에서 과자를 샀어요.","我在商店買了零食。"],"시장":[2,"市場","名詞","어머니와 시장에 갔어요.","我和媽媽去了市場。"],"식당":[2,"餐廳","名詞","점심에 식당에서 밥을 먹었어요.","中午在餐廳吃了飯。"],"공원":[2,"公園","名詞","주말에 공원에서 산책했어요.","週末在公園散步了。"],"공항":[2,"機場","名詞","공항에서 친구를 마중했어요.","我在機場接朋友。"],"역":[2,"車站","名詞","기차역 앞에서 만나요.","我們在火車站前見面。"],"버스":[2,"公車","名詞","버스를 타고 학교에 가요.","我搭公車去學校。"],"지하철":[2,"地鐵","名詞","지하철이 버스보다 빨라요.","地鐵比公車快。"],"차":[2,"車","名詞","따뜻한 차 한 잔 마실래요?","要喝一杯熱茶嗎？"],"비행기":[2,"飛機","名詞","비행기를 타고 한국에 갔어요.","我搭飛機去了韓國。"],"길":[2,"路","名詞","이 길을 따라가면 역이 나와요.","沿著這條路走就會到車站。"],"도시":[2,"城市","名詞","서울은 큰 도시예요.","首爾是大城市。"],"마을":[2,"村莊","名詞","이 마을은 조용하고 아름다워요.","這個村莊安靜又美麗。"],"세계":[2,"世界","名詞","세계 여러 나라를 여행하고 싶어요.","我想去世界很多國家旅行。"],"날씨":[2,"天氣","名詞","오늘 날씨가 따뜻해요.","今天天氣很溫暖。"],"봄":[2,"春天","名詞","봄에는 꽃이 피어요.","春天花會開。"],"여름":[2,"夏天","名詞","여름에는 날씨가 더워요.","夏天很熱。"],"가을":[2,"秋天","名詞","가을에는 단풍이 예뻐요.","秋天楓葉很漂亮。"],"겨울":[2,"冬天","名詞","겨울에는 눈이 와요.","冬天下雪。"],"비":[2,"雨","名詞","오늘 비가 와요.","今天下雨。"],"눈":[2,"眼睛/雪","名詞","오늘 눈이 많이 와요.","今天下很多雪。"],"바람":[2,"風","名詞","바람이 많이 불어요.","風很大。"],"아침":[2,"早上","名詞","아침에 일찍 일어났어요.","早上早起了。"],"점심":[2,"中午","名詞","점심에 동료와 식사했어요.","中午和同事吃飯了。"],"저녁":[2,"晚上","名詞","저녁에 가족과 식사했어요.","晚上和家人吃飯了。"],"밤":[2,"夜晚","名詞","어젯밤에 잠을 잘 못 잤어요.","昨晚沒睡好。"],"오전":[2,"上午","名詞","오전에 수업이 있어요.","上午有課。"],"오후":[2,"下午","名詞","오후에 친구를 만나요.","下午和朋友見面。"],"주말":[2,"週末","名詞","주말에 푹 쉬었어요.","週末好好休息了。"],"휴일":[2,"假日","名詞","휴일에는 늦잠을 자요.","放假時睡懶覺。"],"생일":[2,"生日","名詞","오늘은 제 생일이에요.","今天是我的生日。"],"선물":[2,"禮物","名詞","생일 선물을 받았어요.","我收到了生日禮物。"],"사진":[2,"照片","名詞","여기서 사진 한 장 찍어 주세요.","請在這裡幫我拍一張照。"],"영화":[2,"電影","名詞","주말에 재미있는 영화를 봤어요.","週末看了一部有趣的電影。"],"음악":[2,"音樂","名詞","저는 조용한 음악을 좋아해요.","我喜歡安靜的音樂。"],"노래":[2,"歌","名詞","이 노래를 정말 좋아해요.","我真的很喜歡這首歌。"],"신문":[2,"報紙","名詞","아버지는 아침마다 신문을 읽으세요.","爸爸每天早上看報紙。"],"뉴스":[2,"新聞","名詞","오늘 뉴스를 봤어요.","我看了今天的新聞。"],"인터넷":[2,"網路","名詞","인터넷으로 정보를 찾았어요.","我在網路上找到了資訊。"],"컴퓨터":[2,"電腦","名詞","컴퓨터로 숙제를 했어요.","我用電腦做作業。"],"휴대폰":[2,"手機","名詞","휴대폰을 어디에 뒀어요?","手機放在哪裡了？"],"번호":[2,"號碼","名詞","번호를 적어 주세요.","請寫下號碼。"],"돈":[2,"錢","名詞","돈을 조금 모으고 있어요.","我正在存一點錢。"],"가격":[2,"價格","名詞","이 가방 가격이 얼마예요?","這個包包多少錢？"],"경험":[3,"經驗","名詞","해외 여행은 좋은 경험이었어요.","海外旅行是很好的經驗。"],"기회":[3,"機會","名詞","이번에 좋은 기회를 얻었어요.","這次得到了好機會。"],"관계":[3,"關係","名詞","두 사람은 관계가 좋아요.","兩個人的關係很好。"],"상황":[3,"情況","名詞","지금 상황을 설명해 주세요.","請說明現在的情況。"],"경우":[3,"情形","名詞","그 경우에는 다른 방법을 써야 해요.","那種情況下要用別的方法。"],"결과":[3,"結果","名詞","시험 결과가 오늘 나왔어요.","考試結果今天出來了。"],"원인":[3,"原因","名詞","사고의 원인을 조사하고 있어요.","正在調查事故的原因。"],"영향":[3,"影響","名詞","날씨가 여행에 영향을 줬어요.","天氣影響了旅行。"],"정도":[3,"程度","名詞","한국어를 어느 정도 할 수 있어요.","我會說一定程度的韓語。"],"수준":[3,"水準","名詞","그 선수는 실력이 수준이 높아요.","那位選手的實力水準很高。"],"문화":[3,"文化","名詞","한국 문화에 관심이 많아요.","我對韓國文化很有興趣。"],"사회":[3,"社會","名詞","이 문제는 사회 전체의 문제예요.","這個問題是整個社會的問題。"],"경제":[3,"經濟","名詞","요즘 경제 상황이 좋지 않아요.","最近經濟狀況不好。"],"정치":[3,"政治","名詞","그는 정치에 관심이 많아요.","他對政治很有興趣。"],"역사":[3,"歷史","名詞","한국 역사를 배우고 있어요.","我在學韓國歷史。"],"교육":[3,"教育","名詞","교육은 사회에서 매우 중요해요.","教育在社會中非常重要。"],"환경":[3,"環境","名詞","우리는 환경을 보호해야 해요.","我們必須保護環境。"],"기술":[3,"技術","名詞","새로운 기술이 생활을 바꿨어요.","新技術改變了生活。"],"정보":[3,"資訊","名詞","인터넷에서 필요한 정보를 찾았어요.","我在網路上找到了需要的資訊。"],"자료":[3,"資料","名詞","발표 자료를 준비했어요.","我準備了發表資料。"],"계획":[3,"計畫","名詞","주말 계획이 뭐예요?","週末有什麼計畫？"],"목표":[3,"目標","名詞","올해 목표는 한국어 시험에 합격하는 거예요.","今年的目標是通過韓語考試。"],"성공":[3,"成功","名詞","그의 사업이 성공했어요.","他的事業成功了。"],"실패":[3,"失敗","名詞","실패해도 다시 도전할 거예요.","即使失敗也會再挑戰。"],"노력":[3,"努力","名詞","노력하면 좋은 결과가 있을 거예요.","努力就會有好結果。"],"결정":[3,"決定","名詞","어려운 결정을 해야 했어요.","必須做出困難的決定。"],"선택":[3,"選擇","名詞","어떤 선택이 맞을까요?","哪個選擇才對呢？"],"변화":[3,"變化","名詞","요즘 큰 변화가 있었어요.","最近有很大的變化。"],"발전":[3,"發展","名詞","기술이 빠르게 발전하고 있어요.","技術正在快速發展。"],"증가":[3,"增加","名詞","관광객 수가 증가했어요.","觀光客人數增加了。"],"감소":[3,"減少","名詞","인구가 점점 감소하고 있어요.","人口正在逐漸減少。"],"차이":[3,"差異","名詞","두 제품의 차이가 뭐예요?","兩個產品的差異是什麼？"],"특징":[3,"特徵","名詞","이 지역의 특징은 날씨가 따뜻한 거예요.","這個地區的特徵是天氣溫暖。"],"장점":[3,"優點","名詞","이 제품의 장점은 가격이 싸다는 거예요.","這個產品的優點是價格便宜。"],"단점":[3,"缺點","名詞","이 계획의 단점도 같이 생각해 봅시다.","也一起想想這個計畫的缺點吧。"],"의견":[3,"意見","名詞","제 의견을 말해도 될까요?","我可以說說我的意見嗎？"],"주장":[3,"主張","名詞","그의 주장은 설득력이 있어요.","他的主張有說服力。"],"실제로":[3,"實際上","副詞","이 방법은 실제로 효과가 있어요.","這個方法實際上有效。"],"결국":[3,"最後/終究","副詞","결국 문제가 해결됐어요.","問題最終解決了。"],"점점":[3,"漸漸","副詞","날씨가 점점 따뜻해지고 있어요.","天氣漸漸變暖了。"],"계속":[3,"繼續","副詞","비가 계속 와요.","雨一直下。"],"갑자기":[3,"突然","副詞","갑자기 비가 내렸어요.","突然下雨了。"],"드디어":[3,"終於","副詞","드디어 시험이 끝났어요.","考試終於結束了。"],"마침내":[3,"終於","副詞","마침내 목표를 이뤘어요.","終於達成了目標。"],"비교하다":[3,"比較","動詞","두 제품의 가격을 비교했어요.","比較了兩個產品的價格。"],"표현하다":[3,"表達","動詞","감정을 말로 표현하는 것은 중요해요.","用言語表達情感很重要。"],"전달하다":[3,"傳達","動詞","이 메시지를 그에게 전달해 주세요.","請把這個訊息傳達給他。"],"포함하다":[3,"包含","動詞","이 가격에는 세금이 포함돼 있어요.","這個價格包含稅金。"],"나타나다":[3,"出現/顯示","動詞/形容詞","결과가 숫자로 나타났어요.","結果以數字呈現出來。"],"생기다":[3,"發生/產生","動詞/形容詞","좋은 기회가 생겼어요.","出現了好機會。"],"확인하다":[3,"確認","動詞","예약 내용을 다시 확인했어요.","再次確認了預約內容。"],"참여하다":[3,"參與","動詞","많은 사람이 행사에 참여했어요.","很多人參加了活動。"],"존중하다":[3,"尊重","動詞","서로의 의견을 존중해야 해요.","應該尊重彼此的意見。"],"해결하다":[3,"解決","動詞","문제를 빨리 해결했어요.","很快解決了問題。"],"관리하다":[3,"管理","動詞","시간을 잘 관리하는 것이 중요해요.","好好管理時間很重要。"],"걱정하다":[3,"擔心","動詞","부모님은 항상 저를 걱정하세요.","父母總是擔心我。"],"기대하다":[3,"期待","動詞","좋은 결과를 기대하고 있어요.","我期待好的結果。"],"후회하다":[3,"後悔","動詞","그때 더 열심히 하지 않은 것을 후회해요.","我後悔那時候沒有更努力。"],"추천하다":[3,"推薦","動詞","이 식당을 추천해요.","我推薦這家餐廳。"],"다양하다":[3,"多樣的","動詞","메뉴가 다양해요.","菜單很多樣。"],"복잡하다":[3,"複雜的","動詞","이 문제는 생각보다 복잡해요.","這個問題比想像中複雜。"],"간단하다":[3,"簡單的","動詞","설명은 아주 간단해요.","說明很簡單。"],"명확하다":[3,"明確的","動詞","목표가 명확해야 해요.","目標必須明確。"],"정확하다":[3,"正確的","動詞","정확한 정보를 알려 주세요.","請告訴我正確的資訊。"],"편리하다":[3,"便利的","動詞","지하철은 정말 편리해요.","地鐵真的很方便。"],"불편하다":[3,"不便的","動詞","이 신발은 좀 불편해요.","這雙鞋有點不舒服。"],"안전하다":[3,"安全的","動詞","이 동네는 밤에도 안전해요.","這個社區晚上也很安全。"],"위험하다":[3,"危險的","動詞","여기는 위험하니까 들어가지 마세요.","這裡危險，請不要進去。"],"심각하다":[3,"嚴重的","動詞","상황이 생각보다 심각해요.","情況比想像中嚴重。"],"충분하다":[3,"充分的","動詞","시간이 충분해요.","時間很充足。"],"부족하다":[3,"不足的","動詞","아직 경험이 부족해요.","還缺乏經驗。"],"자유롭다":[3,"自由的","形容詞","여기 분위기는 자유로워요.","這裡的氣氛很自由。"],"비슷하다":[3,"相似的","動詞","우리 취미가 비슷해요.","我們的興趣很相似。"],"자연스럽다":[3,"自然的","形容詞","그의 한국어는 아주 자연스러워요.","他的韓語非常自然。"],"이상하다":[3,"奇怪的","動詞","이 소리가 좀 이상해요.","這個聲音有點奇怪。"],"특별하다":[3,"特別的","動詞","오늘은 특별한 날이에요.","今天是特別的日子。"],"일반적이다":[3,"一般的","形容詞","이것은 일반적인 현상이에요.","這是一般的現象。"],"개인적이다":[3,"個人的","形容詞","이건 제 개인적인 의견이에요.","這是我個人的意見。"],"적극적이다":[3,"積極的","形容詞","그는 수업에 적극적이에요.","他上課很積極。"],"소극적이다":[3,"消極的","形容詞","그는 회의에서 소극적이에요.","他在會議上很消極。"],"관점":[4,"觀點","名詞","사람마다 관점이 다를 수 있어요.","每個人的觀點可能不同。"],"기준":[4,"基準","名詞","평가 기준을 미리 확인하세요.","請事先確認評估標準。"],"가치":[4,"價值","名詞","이 경험은 큰 가치가 있어요.","這個經驗很有價值。"],"태도":[4,"態度","名詞","그의 긍정적인 태도가 좋아요.","他積極的態度很好。"],"책임":[4,"責任","名詞","자기 행동에 책임을 져야 해요.","要為自己的行為負責。"],"의무":[4,"義務","名詞","세금을 내는 것은 국민의 의무예요.","納稅是國民的義務。"],"권리":[4,"權利","名詞","모든 사람은 배울 권리가 있어요.","每個人都有學習的權利。"],"현상":[4,"現象","名詞","이 현상은 자연스러워요.","這種現象很自然。"],"구조":[4,"結構","名詞","이 건물의 구조가 특이해요.","這棟建築的結構很特別。"],"과정":[4,"過程","名詞","한국어를 배우는 과정이 즐거워요.","學韓語的過程很愉快。"],"단계":[4,"階段","名詞","다음 단계로 넘어갑시다.","進入下一個階段吧。"],"영역":[4,"領域","名詞","그는 다양한 영역에서 활동해요.","他在各種領域活動。"],"분야":[4,"領域/範疇","名詞","저는 교육 분야에 관심이 있어요.","我對教育領域有興趣。"],"산업":[4,"產業","名詞","관광 산업이 발전하고 있어요.","觀光產業正在發展。"],"자원":[4,"資源","名詞","물은 중요한 자원이에요.","水是重要的資源。"],"정책":[4,"政策","名詞","정부가 새로운 정책을 발표했어요.","政府發表了新政策。"],"제도":[4,"制度","名詞","이 나라는 교육 제도가 잘 되어 있어요.","這個國家的教育制度很完善。"],"법률":[4,"法律","名詞","법률을 잘 알아야 해요.","要好好了解法律。"],"규칙":[4,"規則","名詞","교실 규칙을 지켜 주세요.","請遵守教室規則。"],"원칙":[4,"原則","名詞","기본 원칙을 지키는 것이 중요해요.","遵守基本原則很重要。"],"통해서":[4,"透過","副詞","친구를 통해서 그 소식을 들었어요.","我透過朋友聽到了那個消息。"],"따라서":[4,"因此","連接詞","비가 많이 왔어요. 따라서 길이 막혔어요.","雨下很大，因此路上塞車了。"],"반면에":[4,"相反地","連接詞","형은 조용해요. 반면에 동생은 활발해요.","哥哥很安靜，相反地弟弟很活潑。"],"한편":[4,"一方面","副詞","이 영화는 재미있는 한편 감동적이에요.","這部電影有趣，同時也很感人。"],"오히려":[4,"反而","副詞","비가 와서 오히려 시원해요.","下雨了反而很涼快。"],"뿐만 아니라":[4,"不僅...而且","連接詞","맛있을 뿐만 아니라 싸요.","不僅好吃，而且便宜。"],"그러므로":[4,"因此","連接詞","준비가 끝났어요. 그러므로 출발합시다.","準備好了，所以出發吧。"],"관련되다":[4,"相關","動詞","이 문제는 건강과 관련돼요.","這個問題和健康有關。"],"구성되다":[4,"構成","動詞","팀은 다섯 명으로 구성돼요.","團隊由五個人組成。"],"이루어지다":[4,"形成/達成","動詞","회의가 온라인으로 이루어져요.","會議在線上進行。"],"제공하다":[4,"提供","動詞","이 카페는 무료 와이파이를 제공해요.","這家咖啡廳提供免費Wi-Fi。"],"제안하다":[4,"提議","動詞","좋은 아이디어를 제안했어요.","提出了好主意。"],"분석하다":[4,"分析","動詞","데이터를 자세히 분석했어요.","仔細分析了數據。"],"평가하다":[4,"評價","動詞","선생님이 발표를 공정하게 평가했어요.","老師公正地評價了發表。"],"반영하다":[4,"反映","動詞","고객 의견을 제품에 반영했어요.","把顧客意見反映到產品上了。"],"고려하다":[4,"考慮","動詞","여러 가지 가능성을 고려해야 해요.","必須考慮各種可能性。"],"강조하다":[4,"強調","動詞","선생님은 연습의 중요성을 강조했어요.","老師強調了練習的重要性。"],"확대되다":[4,"擴大","動詞","시장이 확대됐어요.","市場擴大了。"],"축소되다":[4,"縮小","動詞","예산이 축소됐어요.","預算縮減了。"],"개선하다":[4,"改善","動詞","서비스 품질을 개선해야 해요.","必須改善服務品質。"],"향상하다":[4,"提升","動詞","한국어 실력이 많이 향상됐어요.","韓語實力提升了很多。"],"유지하다":[4,"維持","動詞","건강을 유지하려고 운동해요.","為了維持健康而運動。"],"함의":[5,"含意","名詞","그 말에는 깊은 함의가 있어요.","那句話有深層含意。"],"시사점":[5,"啟示/意涵","名詞","이 연구는 중요한 시사점을 줘요.","這項研究帶來重要啟示。"],"논의":[5,"討論/論議","名詞","그 문제에 대해 논의했어요.","就那個問題進行了討論。"],"담론":[5,"論述","名詞","환경 보호에 대한 담론이 활발해요.","關於環境保護的論述很活躍。"],"패러다임":[5,"典範","名詞","새로운 패러다임이 필요해요.","需要新的典範。"],"개념화":[5,"概念化","名詞","이론을 개념화하는 과정이 필요해요.","需要把理論概念化的過程。"],"추상적":[5,"抽象的","形容詞","그 설명은 너무 추상적이에요.","那個說明太抽象了。"],"구체적":[5,"具體的","形容詞","구체적인 예를 들어 주세요.","請舉一個具體的例子。"],"본질적":[5,"本質的","形容詞","문제의 본질적인 원인을 찾아야 해요.","必須找到問題的本質原因。"],"근본적":[5,"根本的","形容詞","근본적인 해결책이 필요해요.","需要根本的解決方案。"],"상대적":[5,"相對的","形容詞","성공의 기준은 상대적이에요.","成功的標準是相對的。"],"절대적":[5,"絕對的","形容詞","절대적인 규칙은 없어요.","沒有絕對的規則。"],"객관적":[5,"客觀的","形容詞","객관적인 사실만 말해 주세요.","請只說客觀的事實。"],"주관적":[5,"主觀的","形容詞","그건 주관적인 생각이에요.","那是主觀的想法。"],"보편적":[5,"普遍的","形容詞","존중은 보편적인 가치예요.","尊重是普遍的價值。"],"상호작용":[5,"相互作用","名詞","서로 상호작용하면서 배워요.","透過彼此互動來學習。"],"정당화":[5,"正當化","名詞","잘못을 정당화하면 안 돼요.","不應該把錯誤正當化。"],"내재화":[5,"內化","名詞","좋은 습관을 내재화하는 것이 중요해요.","把好習慣內化很重要。"],"모순":[5,"矛盾","名詞","그 주장에는 모순이 있어요.","那個主張有矛盾。"],"역설":[5,"悖論","名詞","그 말은 역설처럼 들려요.","那句話聽起來像悖論。"],"딜레마":[5,"兩難","名詞","선택하기 어려운 딜레마에 빠졌어요.","陷入了難以選擇的兩難。"],"지양하다":[5,"避免/摒棄","動詞","회의 중에 휴대폰 사용을 지양해 주세요.","開會時請避免使用手機。"],"지향하다":[5,"志向/追求","動詞","우리 회사는 고객 만족을 지향해요.","我們公司追求顧客滿意。"],"도모하다":[5,"謀求","動詞","팀워크를 도모하기 위해 회식을 했어요.","為了促進團隊合作舉辦了聚餐。"],"견지하다":[5,"堅持(立場)","動詞","끝까지 자신의 원칙을 견지했어요.","到最後都堅持了自己的原則。"],"수렴하다":[5,"收斂","動詞","여러 의견이 하나로 수렴됐어요.","多個意見匯集成了一個。"],"분화하다":[5,"分化","動詞","이 분야는 여러 갈래로 분화하고 있어요.","這個領域正在分化成多個分支。"],"함축하다":[5,"蘊含","動詞","이 문장은 깊은 의미를 함축하고 있어요.","這句話蘊含著深刻的意義。"],"규명하다":[5,"查明/闡明","動詞","사고 원인을 규명하고 있어요.","正在查明事故原因。"],"조명하다":[5,"聚焦/闡明","動詞","이 다큐멘터리는 사회 문제를 조명해요.","這部紀錄片聚焦社會問題。"],"시사하다":[5,"啟示","動詞","이 결과는 중요한 점을 시사해요.","這個結果啟示了一個重要的點。"],"부각되다":[5,"凸顯","動詞","그 문제가 부각됐어요.","那個問題受到關注了。"],"재고하다":[6,"重新考慮","動詞","그 계획은 다시 재고해 볼 필요가 있어요.","那個計畫有必要重新考慮。"],"천착하다":[6,"執著/鑽研","動詞","그는 한 분야에 천착해서 연구했어요.","他專注鑽研一個領域。"],"귀결되다":[6,"歸結為","動詞","논의가 같은 결론으로 귀결됐어요.","討論歸結為同樣的結論。"],"메커니즘":[6,"機制","名詞","이 기계의 작동 메커니즘을 설명해 주세요.","請說明這台機器的運作機制。"],"불가결하다":[6,"不可或缺的","動詞","물은 생활에 불가결한 요소예요.","水是生活中不可或缺的要素。"],"불가피하다":[6,"不可避免的","動詞","기후 변화로 일부 변화는 불가피해요.","因氣候變遷，有些變化不可避免。"],"양상":[6,"樣態","名詞","상황이 다양한 양상으로 나타나요.","情況以各種樣貌呈現。"],"궤적":[6,"軌跡","名詞","별의 궤적을 관찰했어요.","觀察了星星的軌跡。"],"함양하다":[6,"涵養/培養","動詞","저는 함양해요.","我涵養。"],"정립하다":[6,"確立","動詞","저는 정립해요.","我確立。"],"고찰하다":[6,"考察","動詞","저는 고찰해요.","我考察。"],"논증하다":[6,"論證","動詞","그는 자신의 주장을 자료로 논증했어요.","他用資料論證了自己的主張。"],"비판적으로":[6,"批判性地","副詞","문제를 비판적으로 바라봐야 해요.","要批判性地看問題。"],"체계적으로":[6,"系統性地","副詞","한국어를 체계적으로 공부하고 있어요.","正在有系統地學習韓語。"],"종합적으로":[6,"綜合性地","副詞","상황을 종합적으로 판단했어요.","綜合判斷了情況。"],"면밀히":[6,"縝密地","副詞","서류를 면밀히 확인했어요.","仔細確認了文件。"],"심층적으로":[6,"深入地","副詞","그 주제를 심층적으로 연구했어요.","深入研究了那個主題。"],"가방":[1,"包包","名詞","가방에 책을 넣었어요.","我把書放進包包裡。"],"강아지":[1,"小狗","名詞","강아지가 귀엽게 짖어요.","小狗可愛地叫著。"],"고양이":[1,"貓","名詞","고양이가 소파 위에서 자고 있어요.","貓在沙發上睡覺。"],"과일":[1,"水果","名詞","과일을 많이 먹으면 건강에 좋아요.","多吃水果對健康好。"],"교실":[1,"教室","名詞","학생들이 교실에 있어요.","學生們在教室裡。"],"교통":[2,"交通","名詞","서울은 교통이 편리해요.","首爾交通很方便。"],"구두":[1,"皮鞋","名詞","검은 구두를 신고 왔어요.","穿著黑色皮鞋來了。"],"그림":[1,"畫","名詞","벽에 예쁜 그림이 걸려 있어요.","牆上掛著漂亮的畫。"],"기차":[1,"火車","名詞","기차를 타고 부산에 갔어요.","搭火車去了釜山。"],"김치":[1,"泡菜","名詞","김치는 한국의 대표 음식이에요.","泡菜是韓國代表性食物。"],"꽃":[1,"花","名詞","꽃이 활짝 피었어요.","花盛開了。"],"나무":[1,"樹","名詞","공원에 큰 나무가 많아요.","公園裡有很多大樹。"],"냉장고":[2,"冰箱","名詞","냉장고에 우유가 있어요.","冰箱裡有牛奶。"],"노래방":[2,"KTV","名詞","친구들과 노래방에 갔어요.","我和朋友們去了KTV。"],"다방":[1,"茶館","名詞","친구와 다방에서 이야기를 나눴어요.","我和朋友在茶館聊天。"],"닭":[1,"雞","名詞","닭고기를 구워 먹었어요.","烤雞肉吃了。"],"대학교":[1,"大學","名詞","동생이 대학교에 다녀요.","弟弟/妹妹上大學。"],"댁":[1,"府上","名詞","여기에 댁이 있어요.","這裡有府上。"],"도서관":[1,"圖書館","名詞","도서관에서 책을 빌렸어요.","我在圖書館借了書。"],"동물":[1,"動物","名詞","저는 동물을 좋아해요.","我喜歡動物。"],"동아리":[2,"社團","名詞","대학교에서 음악 동아리에 가입했어요.","在大學加入了音樂社團。"],"드라마":[2,"電視劇","名詞","저는 드라마를 좋아해요.","我喜歡電視劇。"],"등":[1,"背/等等","名詞","가방을 등에 메고 다녔어요.","我把包包背在背上走。"],"딸":[1,"女兒","名詞","딸이 부모님께 편지를 썼어요.","女兒寫了信給父母。"],"떡":[1,"年糕","名詞","설날에 떡국을 먹어요.","新年會吃年糕湯。"],"라면":[1,"拉麵","名詞","밤에 라면을 끓여 먹었어요.","晚上煮了拉麵吃。"],"만두":[1,"餃子","名詞","만두를 쪄서 먹었어요.","蒸餃子吃了。"],"말":[1,"話/馬","名詞","그의 말이 맞아요.","他說得對。"],"맥주":[1,"啤酒","名詞","어른들이 맥주를 마셨어요.","大人們喝了啤酒。"],"모자":[1,"帽子","名詞","햇빛이 강해서 모자를 썼어요.","陽光很強所以戴了帽子。"],"목":[1,"脖子","名詞","목이 아파서 말을 못 했어요.","喉嚨痛所以沒辦法說話。"],"무":[1,"蘿蔔","名詞","무를 썰어서 국을 끓였어요.","把蘿蔔切了煮湯。"],"문":[1,"門","名詞","문을 닫아 주세요.","請關門。"],"물건":[2,"物品","名詞","책상 위에 물건이 많아요.","書桌上有很多東西。"],"미용실":[2,"美容院","名詞","미용실에서 머리를 잘랐어요.","我在美容院剪了頭髮。"],"바다":[2,"大海","名詞","바다가 정말 아름다워요.","大海真的很美。"],"바지":[1,"褲子","名詞","새 바지를 입었어요.","穿了新褲子。"],"반":[1,"班","名詞","우리 반은 학생이 많아요.","我們班學生很多。"],"반찬":[2,"小菜","名詞","반찬을 먹었어요.","我吃了小菜。"],"방":[1,"房間","名詞","제 방은 작지만 깨끗해요.","我的房間雖小但很乾淨。"],"방학":[1,"放假","名詞","방학 때 고향에 갔어요.","放假時回了家鄉。"],"배":[1,"梨/船/肚子","名詞","배가 너무 고파요.","肚子好餓。"],"배우":[2,"演員","名詞","그 배우는 연기를 정말 잘해요.","那位演員演技真的很好。"],"백화점":[2,"百貨公司","名詞","백화점에서 선물을 샀어요.","我在百貨公司買了禮物。"],"버섯":[1,"蘑菇","名詞","버섯을 넣고 볶음밥을 만들었어요.","放蘑菇做了炒飯。"],"병":[1,"瓶子/病","名詞","물을 병에 담았어요.","把水裝進瓶子裡。"],"복":[1,"福","名詞","새해 복 많이 받으세요.","新年多福。"],"부엌":[1,"廚房","名詞","엄마가 부엌에서 요리해요.","媽媽在廚房做菜。"],"비누":[1,"肥皂","名詞","비누로 손을 씻었어요.","用肥皂洗手了。"],"빵":[1,"麵包","名詞","아침으로 빵을 먹었어요.","早上吃了麵包當早餐。"],"사과":[1,"蘋果","名詞","사과 한 개 주세요.","請給我一個蘋果。"],"산":[2,"山","名詞","주말에 산에 올랐어요.","週末爬山了。"],"생선":[2,"魚","名詞","생선 요리를 좋아해요.","我喜歡魚料理。"],"서울":[1,"首爾","名詞","저는 서울에 갔어요.","我去了首爾。"],"설악산":[2,"雪嶽山","名詞","설악산 단풍이 정말 아름다워요.","雪嶽山的楓葉真的很美。"],"세수":[1,"洗臉","名詞","아침에 세수부터 했어요.","早上先洗了臉。"],"소금":[2,"鹽","名詞","소금을 조금만 넣으세요.","請只放一點鹽。"],"소설":[2,"小說","名詞","요즘 재미있는 소설을 읽고 있어요.","最近在讀有趣的小說。"],"손":[1,"手","名詞","손을 깨끗이 씻으세요.","請把手洗乾淨。"],"손님":[2,"客人","名詞","가게에 손님이 많아요.","店裡客人很多。"],"쇼핑":[1,"購物","名詞","주말에 쇼핑하러 갔어요.","週末去購物了。"],"수박":[1,"西瓜","名詞","여름에는 수박이 시원해요.","夏天吃西瓜很清爽。"],"수업":[1,"上課","名詞","오늘 수업이 정말 재미있었어요.","今天的課真的很有趣。"],"숙제":[1,"作業","名詞","숙제를 다 끝냈어요.","作業都做完了。"],"술":[2,"酒","名詞","저는 술을 마셨어요.","我喝了酒。"],"스웨터":[1,"毛衣","名詞","날씨가 추워서 스웨터를 입었어요.","天氣冷所以穿了毛衣。"],"시간표":[2,"時間表","名詞","이번 학기 시간표를 확인했어요.","我確認了這學期的時間表。"],"식사":[1,"用餐","名詞","식사 맛있게 하세요.","請慢用。"],"신발":[1,"鞋子","名詞","신발을 벗고 들어오세요.","請脫鞋進來。"],"아이스크림":[1,"冰淇淋","名詞","저는 아이스크림을 좋아해요.","我喜歡冰淇淋。"],"야채":[1,"蔬菜","名詞","야채를 골고루 먹어야 해요.","要均衡吃蔬菜。"],"약":[1,"藥","名詞","약을 먹고 쉬었어요.","吃了藥休息了。"],"약속":[2,"約定","名詞","내일 친구와 약속이 있어요.","明天和朋友有約。"],"양복":[2,"西裝","名詞","면접 때 양복을 입었어요.","面試時穿了西裝。"],"어깨":[1,"肩膀","名詞","어깨가 아파서 병원에 갔어요.","肩膀痛所以去了醫院。"],"여권":[2,"護照","名詞","여권을 챙겼어요.","我帶了護照。"],"여행":[1,"旅行","名詞","다음 달에 일본 여행을 갈 거예요.","下個月要去日本旅行。"],"연필":[1,"鉛筆","名詞","연필로 이름을 썼어요.","用鉛筆寫了名字。"],"열쇠":[2,"鑰匙","名詞","열쇠를 집에 두고 왔어요.","我把鑰匙忘在家裡了。"],"영화관":[2,"電影院","名詞","친구와 영화관에 갔어요.","我和朋友去了電影院。"],"예약":[2,"預約","名詞","식당 예약을 했어요.","我預約了餐廳。"],"오렌지":[1,"柳橙","名詞","오렌지 주스를 마셨어요.","喝了柳橙汁。"],"와인":[2,"葡萄酒","名詞","저는 와인을 마셨어요.","我喝了葡萄酒。"],"요리":[2,"料理","名詞","아버지는 요리를 잘하세요.","爸爸很會做料理。"],"우산":[1,"雨傘","名詞","비가 와서 우산을 썼어요.","下雨了所以撐了傘。"],"우유":[1,"牛奶","名詞","매일 아침 우유를 마셔요.","我每天早上喝牛奶。"],"운동":[1,"運動","名詞","건강을 위해서 운동해요.","為了健康而運動。"],"운동장":[1,"操場","名詞","학생들이 운동장에서 놀고 있어요.","學生們在操場玩。"],"음료수":[1,"飲料","名詞","시원한 음료수를 마셨어요.","喝了冰涼的飲料。"],"의자":[1,"椅子","名詞","의자에 앉으세요.","請坐在椅子上。"],"이불":[1,"被子","名詞","이불을 덮고 잤어요.","蓋著被子睡了。"],"이야기":[1,"故事/聊天","名詞","할 이야기가 있어요.","我有話要說。"],"이메일":[2,"電子郵件","名詞","이메일을 확인해 주세요.","請確認電子郵件。"],"이웃":[2,"鄰居","名詞","이웃과 사이좋게 지내요.","和鄰居相處得很好。"],"인삼":[2,"人蔘","名詞","인삼은 한국의 유명한 건강 식품이에요.","人蔘是韓國有名的健康食品。"],"일기":[1,"日記","名詞","매일 밤 일기를 써요.","每天晚上寫日記。"],"일식":[2,"日式料理","名詞","오늘은 일식을 먹고 싶어요.","今天想吃日式料理。"],"자동차":[2,"汽車","名詞","새 자동차를 샀어요.","我買了新車。"],"자전거":[1,"腳踏車","名詞","자전거를 타고 공원에 갔어요.","我騎腳踏車去了公園。"],"장갑":[1,"手套","名詞","겨울에는 장갑을 껴야 해요.","冬天要戴手套。"],"장미":[1,"玫瑰","名詞","장미 꽃다발을 선물했어요.","送了玫瑰花束。"],"전기":[2,"電","名詞","전기를 아껴 써야 해요.","要節約用電。"],"전자사전":[2,"電子字典","名詞","전자사전으로 단어를 찾았어요.","用電子字典查了單字。"],"점원":[2,"店員","名詞","점원이 친절하게 설명해 줬어요.","店員親切地說明了。"],"젓가락":[1,"筷子","名詞","젓가락으로 국수를 먹어요.","用筷子吃麵。"],"종이":[1,"紙","名詞","종이에 이름을 적으세요.","請在紙上寫名字。"],"주소":[2,"地址","名詞","주소를 여기에 써 주세요.","請把地址寫在這裡。"],"주차장":[2,"停車場","名詞","주차장에 차가 많아요.","停車場車很多。"],"중국":[1,"中國","名詞","중국 음식이 맛있어요.","中國菜很好吃。"],"지갑":[1,"錢包","名詞","지갑을 잃어버렸어요.","我弄丟了錢包。"],"지하":[2,"地下","名詞","지하 주차장에 차를 세웠어요.","把車停在地下停車場。"],"책상":[1,"書桌","名詞","책상 위에 책이 있어요.","書桌上有書。"],"커피":[1,"咖啡","名詞","아침에 커피 한 잔 마셨어요.","早上喝了一杯咖啡。"],"케이크":[1,"蛋糕","名詞","생일에 케이크를 먹었어요.","生日吃了蛋糕。"],"코":[1,"鼻子","名詞","코가 막혀서 숨쉬기 힘들어요.","鼻子塞住了很難呼吸。"],"코트":[1,"大衣","名詞","추워서 코트를 입었어요.","因為冷所以穿了大衣。"],"콜라":[1,"可樂","名詞","콜라 한 잔 주세요.","請給我一杯可樂。"],"키":[1,"身高/鑰匙","名詞","제 키는 170센티미터예요.","我的身高是170公分。"],"타올":[2,"毛巾","名詞","수건으로 얼굴을 닦았어요.","用毛巾擦了臉。"],"택시":[1,"計程車","名詞","늦어서 택시를 탔어요.","因為遲到了所以搭了計程車。"],"테이블":[1,"桌子","名詞","테이블 위에 컵이 있어요.","桌子上有杯子。"],"토요일":[1,"星期六","名詞","토요일에 쉬어요.","星期六休息。"],"통장":[2,"存摺","名詞","은행에서 통장을 만들었어요.","在銀行開了存摺。"],"파티":[2,"派對","名詞","친구 생일 파티에 갔어요.","我去了朋友的生日派對。"],"편지":[1,"信","名詞","할머니께 편지를 보냈어요.","我寄了信給奶奶。"],"포도":[1,"葡萄","名詞","저는 포도를 좋아해요.","我喜歡葡萄。"],"피아노":[1,"鋼琴","名詞","어릴 때 피아노를 배웠어요.","小時候學過鋼琴。"],"하늘":[1,"天空","名詞","오늘 하늘이 아주 맑아요.","今天的天空非常晴朗。"],"학기":[2,"學期","名詞","새 학기가 시작됐어요.","新學期開始了。"],"학원":[2,"補習班","名詞","영어 학원에 다니고 있어요.","我在上英文補習班。"],"한식":[2,"韓式料理","名詞","저는 한식을 좋아해요.","我喜歡韓式料理。"],"햄버거":[1,"漢堡","名詞","점심으로 햄버거를 먹었어요.","午餐吃了漢堡。"],"호텔":[1,"飯店","名詞","우리는 바닷가 호텔에 묵었어요.","我們住在海邊的飯店。"],"화장실":[1,"洗手間","名詞","화장실이 어디에 있어요?","洗手間在哪裡？"],"회의":[2,"會議","名詞","회의가 3시에 시작해요.","會議三點開始。"],"후배":[2,"後輩","名詞","학교 후배를 만났어요.","遇到了學校的學弟妹。"],"휴지":[1,"衛生紙","名詞","휴지가 없어서 사 왔어요.","沒有衛生紙所以買回來了。"],"계산하다":[2,"計算/結帳","動詞","저는 계산해요.","我計算。"],"결혼하다":[2,"結婚","動詞","언니가 내년에 결혼해요.","姐姐明年結婚。"],"경험하다":[3,"體驗","動詞","저는 경험해요.","我體驗。"],"계획하다":[3,"計畫","動詞","저는 계획해요.","我計畫。"],"고르다":[2,"選擇","動詞","저는 골라요.","我選擇。"],"그리다":[1,"畫","動詞","저는 그림을 그려요.","我畫畫。"],"그만두다":[2,"停止","動詞","담배를 그만뒀어요.","我戒菸了。"],"기억하다":[2,"記住","動詞","그 이름을 아직도 기억해요.","我還記得那個名字。"],"걷다":[1,"走路","動詞","학교까지 걸어가요.","走路去學校。"],"걸다":[1,"掛/打電話","動詞","저는 걸어요.","我掛。"],"가르다":[2,"分開","動詞","사과를 반으로 갈라요.","我把蘋果切成兩半。"],"갈아타다":[2,"轉乘","動詞","저는 갈아타요.","我轉乘。"],"감다":[2,"洗(頭)/閉(眼)","動詞","저는 감아요.","我洗。"],"거절하다":[3,"拒絕","動詞","저는 거절해요.","我拒絕。"],"검색하다":[2,"搜尋","動詞","저는 검색해요.","我搜尋。"],"결정하다":[3,"決定","動詞","저는 결정해요.","我決定。"],"경쟁하다":[3,"競爭","動詞","저는 경쟁해요.","我競爭。"],"계속하다":[3,"繼續","動詞","저는 계속해요.","我繼續。"],"고민하다":[3,"煩惱","動詞","저는 고민해요.","我煩惱。"],"고치다":[2,"修理/改正","動詞","저는 고치요.","我修理。"],"공연하다":[3,"演出","動詞","저는 공연해요.","我演出。"],"과장하다":[3,"誇張","動詞","저는 과장해요.","我誇張。"],"관찰하다":[3,"觀察","動詞","과학 시간에 식물의 성장을 관찰했어요.","我們在科學課觀察了植物的成長。"],"광고하다":[3,"廣告","動詞","저는 광고해요.","我廣告。"],"교환하다":[2,"交換","動詞","저는 교환해요.","我交換。"],"구경하다":[2,"參觀","動詞","주말에 박물관을 구경하러 갔어요.","週末去參觀了博物館。"],"구하다":[2,"求/救","動詞","저는 구해요.","我求。"],"권하다":[3,"勸","動詞","저는 권해요.","我勸。"],"귀국하다":[3,"回國","動詞","저는 귀국해요.","我回國。"],"기억나다":[2,"想起","動詞","저는 기억나요.","我想起。"],"깨닫다":[3,"領悟","動詞","저는 깨달아요.","我領悟。"],"깨끗하다":[1,"乾淨","形容詞","정말 깨끗해요.","真的很乾淨。"],"꺼내다":[2,"拿出","動詞","저는 꺼내요.","我拿出。"],"꾸다":[2,"借(錢)/做(夢)","動詞","어젯밤에 꿈을 꿨어요.","我昨晚做夢了。"],"꾸미다":[2,"裝飾","動詞","방을 예쁘게 꾸며요.","我把房間裝飾得漂亮。"],"끄다":[2,"關(燈)","動詞","불을 꺼요.","我關燈。"],"끓이다":[2,"煮","動詞","물을 끓여요.","我煮水。"],"끼다":[2,"戴/夾","動詞","반지를 껴요.","我戴戒指。"],"나가다":[1,"出去","動詞","잠깐 밖에 나갔어요.","我暫時出去一下。"],"나누다":[2,"分享/分","動詞","친구와 음식을 나눠요.","我和朋友分享食物。"],"나오다":[1,"出來","動詞","친구가 건물 밖으로 나왔어요.","朋友從大樓裡出來了。"],"낫다":[2,"痊癒","動詞","저는 나아요.","我痊癒。"],"남기다":[2,"留下","動詞","저는 남기요.","我留下。"],"남다":[2,"剩下","動詞","시간이 조금 남았어요.","還剩下一點時間。"],"낳다":[2,"生產","動詞","우리 강아지가 새끼를 낳았어요.","我們家的狗生了小狗。"],"내다":[2,"付/拿出","動詞","저는 내요.","我付。"],"넘다":[2,"越過","動詞","저는 넘어요.","我越過。"],"넣다":[1,"放入","動詞","저는 넣어요.","我放入。"],"노래하다":[1,"唱歌","動詞","노래를 불러요.","我唱歌。"],"놀다":[1,"玩","動詞","주말에 친구와 놀아요.","週末和朋友玩。"],"높이다":[3,"提高","動詞","저는 높이요.","我提高。"],"눕다":[2,"躺","動詞","저는 누워요.","我躺。"],"늦다":[1,"晚/遲到","形容詞","버스가 늦게 왔어요.","公車來晚了。"],"닫다":[1,"關","動詞","문을 닫아 주세요.","請關門。"],"달리다":[2,"跑","動詞","저는 달려요.","我跑。"],"닮다":[2,"像","動詞","저는 닮아요.","我像。"],"대접하다":[3,"招待","動詞","저는 대접해요.","我招待。"],"더하다":[2,"加上","動詞","저는 더해요.","我加上。"],"도착하다":[2,"到達","動詞","비행기가 제시간에 도착했어요.","飛機準時抵達了。"],"돌다":[2,"轉","動詞","저는 돌아요.","我轉。"],"돌려주다":[2,"歸還","動詞","책을 돌려줘요.","我還書。"],"돌아가다":[1,"回去","動詞","이제 집에 돌아가요.","現在回家了。"],"돌아오다":[1,"回來","動詞","곧 돌아올게요.","我馬上回來。"],"두다":[2,"放","動詞","가방을 여기에 둬요.","我把包包放在這裡。"],"들다":[2,"進入/花費","動詞","가방이 너무 무거워서 들기 힘들어요.","包包太重了很難拿起來。"],"들어가다":[1,"進去","動詞","방에 들어갔어요.","進了房間。"],"들어오다":[1,"進來","動詞","안으로 들어오세요.","請進來。"],"등록하다":[2,"登記","動詞","저는 등록해요.","我登記。"],"따라가다":[2,"跟隨","動詞","저는 따라가요.","我跟隨。"],"따라하다":[2,"模仿","動詞","저는 따라해요.","我模仿。"],"떠나다":[2,"離開","動詞","저는 떠나요.","我離開。"],"떨어지다":[2,"掉落","動詞","사과가 나무에서 떨어졌어요.","蘋果從樹上掉下來了。"],"뛰다":[1,"跑/跳","動詞","공원에서 뛰었어요.","在公園跑了。"],"막다":[2,"阻擋","動詞","저는 막아요.","我阻擋。"],"만나다":[1,"見面","動詞","저는 만나요.","我見面。"],"많아지다":[2,"變多","動詞","저는 많아지요.","我變多。"],"말다":[2,"停止","動詞","저는 말아요.","我停止。"],"맡다":[2,"負責","動詞","저는 맡아요.","我負責。"],"맞다":[2,"正確；合適；挨","動詞","네 말이 맞아요.","你說得對。"],"맞이하다":[3,"迎接","動詞","저는 맞이해요.","我迎接。"],"맺다":[3,"結(緣)","動詞","저는 맺아요.","我結。"],"먼저 가다":[1,"先走","動詞","저는 먼저 가요.","我先走。"],"모으다":[2,"收集","動詞","우표를 모아요.","我集郵。"],"모이다":[2,"聚集","動詞","친구들이 모여요.","朋友們聚在一起。"],"목욕하다":[2,"洗澡","動詞","저는 목욕해요.","我洗澡。"],"묻다":[2,"問/埋","動詞","저는 물어요.","我問。"],"물어보다":[2,"詢問","動詞","길을 물어봐요.","我問路。"],"미루다":[2,"推遲","動詞","일을 미루지 마세요.","不要拖延事情。"],"미워하다":[2,"討厭","動詞","저는 미워해요.","我討厭。"],"밀다":[2,"推","動詞","저는 밀어요.","我推。"],"발견하다":[3,"發現","動詞","저는 발견해요.","我發現。"],"발표하다":[3,"發表","動詞","저는 발표해요.","我發表。"],"밝다":[2,"明亮","形容詞","정말 밝아요.","真的很明亮。"],"밝히다":[3,"闡明","動詞","저는 밝히요.","我闡明。"],"밟다":[2,"踩","動詞","저는 밟아요.","我踩。"],"밤새다":[2,"熬夜","動詞","저는 밤새요.","我熬夜。"],"배달하다":[2,"外送","動詞","저는 배달해요.","我外送。"],"뱉다":[2,"吐","動詞","저는 뱉아요.","我吐。"],"버리다":[2,"丟掉","動詞","저는 버려요.","我丟掉。"],"벌다":[2,"賺","動詞","저는 벌어요.","我賺。"],"벗다":[1,"脫","動詞","저는 벗어요.","我脫。"],"변하다":[2,"改變","動詞","저는 변해요.","我改變。"],"별로이다":[2,"不怎麼","形容詞","그 영화는 별로예요.","那部電影不怎麼樣。"],"보내다":[1,"送/寄","動詞","소포를 보냈어요.","我寄了包裹。"],"보이다":[2,"看得見","動詞","여기서 바다가 보여요.","從這裡看得到海。"],"보관하다":[3,"保管","動詞","저는 보관해요.","我保管。"],"볶다":[2,"炒","動詞","저는 볶아요.","我炒。"],"부르다":[1,"叫/唱","動詞","저는 불러요.","我叫。"],"붓다":[2,"倒/腫","動詞","저는 부어요.","我倒。"],"비다":[2,"空","動詞","자리가 비어요.","位子空著。"],"비우다":[2,"清空","動詞","쓰레기통을 비워요.","我清空垃圾桶。"],"빌리다":[1,"借","動詞","저는 빌려요.","我借。"],"빗다":[2,"梳","動詞","저는 빗어요.","我梳。"],"빛나다":[2,"發光","動詞","저는 빛나요.","我發光。"],"빠지다":[2,"掉入/缺席","動詞","물에 빠졌어요.","掉進水裡了。"],"뽑다":[2,"拔/選","動詞","저는 뽑아요.","我拔。"],"사귀다":[2,"交往","動詞","친구를 사귀어요.","我交朋友。"],"사과하다":[2,"道歉","動詞","저는 사과해요.","我道歉。"],"살펴보다":[3,"察看","動詞","저는 살펴보요.","我察看。"],"삼다":[3,"當作","動詞","저는 삼아요.","我當作。"],"새다":[2,"漏/天亮","動詞","저는 새요.","我漏。"],"생각하다":[1,"想","動詞","그 일에 대해 많이 생각했어요.","我對那件事想了很多。"],"서다":[1,"站","動詞","버스 정류장에서 줄을 서서 기다렸어요.","在公車站排隊等了。"],"세다":[2,"數/強","動詞","저는 세요.","我數。"],"세우다":[2,"立/停","動詞","계획을 세워요.","我制定計畫。"],"소개하다":[2,"介紹","動詞","저는 소개해요.","我介紹。"],"소리치다":[2,"大叫","動詞","크게 소리치지 마세요.","請不要大叫。"],"속다":[2,"被騙","動詞","나는 그 말에 속았어요.","我被那句話騙了。"],"쇼핑하다":[1,"購物","動詞","주말에 백화점에서 쇼핑했어요.","週末在百貨公司購物了。"],"수영하다":[1,"游泳","動詞","여름에 바다에서 수영했어요.","夏天在海裡游泳了。"],"숨다":[2,"躲藏","動詞","저는 숨어요.","我躲藏。"],"쉬다":[1,"休息","動詞","오늘은 집에서 쉬어요.","今天在家休息。"],"스럽다":[2,"-스럽다（像…的樣子）","접미사","그 아이는 정말 사랑스러워요.","那個孩子真的很可愛。"],"시작하다":[1,"開始","動詞","회의가 곧 시작해요.","會議馬上開始。"],"시키다":[1,"點餐/使","動詞","음식을 시켜요.","我點餐。"],"신다":[1,"穿(鞋)","動詞","운동화를 신었어요.","我穿了運動鞋。"],"신청하다":[2,"申請","動詞","저는 신청해요.","我申請。"],"싫다":[1,"討厭","形容詞","정말 싫어요.","真的很討厭。"],"싸우다":[2,"吵架","動詞","친구와 싸우지 마세요.","不要和朋友吵架。"],"씻다":[1,"洗","動詞","손을 깨끗이 씻으세요.","請把手洗乾淨。"],"아끼다":[2,"珍惜","動詞","물을 아껴요.","我節約用水。"],"아프다":[1,"痛","形容詞","배가 아파요.","肚子痛。"],"안내하다":[2,"引導","動詞","저는 안내해요.","我引導。"],"앉다":[1,"坐","動詞","여기에 앉으세요.","請坐這裡。"],"알리다":[2,"通知","動詞","저는 알리요.","我通知。"],"알아보다":[2,"認出","動詞","저는 알아보요.","我認出。"],"앓다":[2,"患病","動詞","저는 앓아요.","我患病。"],"야근하다":[3,"加班","動詞","저는 야근해요.","我加班。"],"약속하다":[2,"約定","動詞","저는 약속해요.","我約定。"],"어울리다":[2,"適合","動詞","그 옷이 잘 어울려요.","那件衣服很適合你。"],"얻다":[2,"得到","動詞","저는 얻어요.","我得到。"],"얹다":[2,"放上去","動詞","저는 얹어요.","我放上去。"],"열다":[1,"開","動詞","창문을 열어 주세요.","請打開窗戶。"],"열심히":[2,"努力地","副詞","저는 열심히 해요.","我努力地做。"],"예약하다":[2,"預約","動詞","저는 예약해요.","我預約。"],"오르다":[2,"上升/爬","動詞","산에 올라갔어요.","我爬了山。"],"올리다":[2,"提高/上傳","動詞","저는 올리요.","我提高。"],"완성하다":[3,"完成","動詞","저는 완성해요.","我完成。"],"외우다":[2,"背誦","動詞","단어를 외워요.","我背單字。"],"요리하다":[1,"做菜","動詞","엄마가 저녁을 요리하고 계세요.","媽媽正在做晚餐。"],"운전하다":[2,"開車","動詞","아버지는 조심히 운전하세요.","爸爸開車很小心。"],"울다":[1,"哭","動詞","영화를 보고 울었어요.","看電影哭了。"],"움직이다":[2,"移動","動詞","저는 움직이요.","我移動。"],"웃다":[1,"笑","動詞","친구 이야기에 웃었어요.","聽了朋友的故事笑了。"],"원하다":[2,"想要","動詞","저는 새 가방을 원해요.","我想要新包包。"],"유학하다":[2,"留學","動詞","저는 유학해요.","我留學。"],"은퇴하다":[3,"退休","動詞","아버지는 작년에 은퇴하셨어요.","爸爸去年退休了。"],"음주하다":[3,"飲酒","動詞","저는 음주해요.","我飲酒。"],"입다":[1,"穿(衣)","動詞","코트를 입었어요.","我穿了大衣。"],"잊다":[2,"忘記","動詞","약속을 잊지 마세요.","不要忘記約定。"],"잊어버리다":[2,"忘掉","動詞","저는 잊어버리요.","我忘掉。"],"자라다":[2,"長大","動詞","아이가 빨리 자라요.","孩子長得很快。"],"잘못하다":[2,"做錯","動詞","저는 잘못해요.","我做錯。"],"잠그다":[2,"鎖","動詞","나갈 때 문을 잠갔어요.","出門時把門鎖上了。"],"잡다":[1,"抓","動詞","그는 내 손을 잡았어요.","他抓住了我的手。"],"전하다":[3,"傳達","動詞","저는 전해요.","我傳達。"],"접다":[2,"摺疊","動詞","저는 접어요.","我摺疊。"],"조심하다":[2,"小心","動詞","저는 조심해요.","我小心。"],"죽다":[1,"死","動詞","화분의 꽃이 죽었어요.","盆栽的花枯死了。"],"준비하다":[1,"準備","動詞","미리 준비해요.","我最近常準備。"],"줄다":[2,"減少","動詞","저는 줄어요.","我減少。"],"줄이다":[3,"減少","動詞","쓰레기를 줄여요.","我減少垃圾。"],"지내다":[2,"生活/相處","動詞","저는 지내요.","我生活。"],"지나다":[2,"經過","動詞","저는 지나요.","我經過。"],"지다":[2,"輸/背","動詞","해가 지고 있어요.","太陽正在下山。"],"찍다":[2,"拍/蓋章","動詞","저는 찍어요.","我拍。"],"차다":[2,"充滿/戴","動詞","물이 가득 차 있어요.","水裝滿了。"],"찾아가다":[2,"去找","動詞","저는 찾아가요.","我去找。"],"찾아오다":[2,"來找","動詞","저는 찾아오요.","我來找。"],"채우다":[3,"填滿","動詞","물을 채워 주세요.","請把水裝滿。"],"청소하다":[1,"打掃","動詞","방을 청소해요.","我最近常打掃。"],"초대하다":[3,"邀請","動詞","저는 초대해요.","我邀請。"],"춤추다":[1,"跳舞","動詞","저는 춤추요.","我跳舞。"],"치다":[2,"打","動詞","저는 치요.","我打。"],"켜다":[2,"開(燈)","動詞","불을 켜요.","我開燈。"],"타다":[1,"搭乘","動詞","버스를 타고 회사에 가요.","我搭公車去公司。"],"태어나다":[2,"出生","動詞","동생이 지난달에 태어났어요.","弟弟/妹妹上個月出生了。"],"터지다":[2,"爆發","動詞","저는 터지요.","我爆發。"],"통과하다":[3,"通過","動詞","저는 통과해요.","我通過。"],"통하다":[3,"通/透過","動詞","저는 통해요.","我通。"],"틀리다":[2,"出錯","動詞","계산이 틀렸어요.","計算錯了。"],"파다":[2,"挖","動詞","저는 파요.","我挖。"],"팔다":[1,"賣","動詞","저는 팔아요.","我賣。"],"편하다":[2,"方便/舒服","形容詞","이 의자는 정말 편해요.","這張椅子真的很舒服。"],"펴다":[2,"展開","動詞","저는 펴요.","我展開。"],"피다":[2,"開花","動詞","저는 피요.","我開花。"],"피우다":[2,"抽(菸)/開(花)","動詞","저는 피우요.","我抽。"],"필요하다":[2,"需要","形容詞","지금은 도움이 필요해요.","現在需要幫忙。"],"헤어지다":[2,"分手/分開","動詞","우리는 역에서 헤어졌어요.","我們在車站分開了。"],"환영하다":[2,"歡迎","動詞","저는 환영해요.","我歡迎。"],"활용하다":[3,"活用","動詞","저는 활용해요.","我活用。"],"훔치다":[2,"偷","動詞","도둑이 자전거를 훔쳤어요.","小偷偷了腳踏車。"],"가깝다":[1,"近","形容詞","지하철역이 가까워요.","地鐵站很近。"],"가볍다":[2,"輕","形容詞","정말 가볍아요.","真的很輕。"],"갑갑하다":[2,"悶","形容詞","정말 갑갑해요.","真的很悶。"],"거뜬하다":[3,"輕鬆","形容詞","정말 거뜬해요.","真的很輕鬆。"],"건강하다":[2,"健康","形容詞","정말 건강해요.","真的很健康。"],"겁나다":[2,"害怕","動詞","저는 겁나요.","我害怕。"],"게으르다":[2,"懶惰","形容詞","오늘은 조금 게을러요.","今天有點懶。"],"귀엽다":[1,"可愛","形容詞","이 강아지는 정말 귀여워요.","這隻小狗真的很可愛。"],"그립다":[2,"想念","形容詞","고향이 그리워요.","我想念家鄉。"],"기쁘다":[1,"高興","形容詞","정말 기뻐요.","真的很高興。"],"깊다":[2,"深","形容詞","정말 깊어요.","真的很深。"],"깜빡하다":[2,"閃神","動詞","저는 깜빡해요.","我閃神。"],"꽉 차다":[2,"客滿","形容詞","버스가 꽉 찼어요.","公車客滿了。"],"넓다":[2,"寬","形容詞","정말 넓어요.","真的很寬。"],"노랗다":[1,"黃色","形容詞","노란 꽃이 예뻐요.","黃色的花很漂亮。"],"다정하다":[2,"親切","形容詞","정말 다정해요.","真的很親切。"],"단순하다":[3,"單純","形容詞","정말 단순해요.","真的很單純。"],"달다":[1,"甜","形容詞","정말 달아요.","真的很甜。"],"답답하다":[2,"鬱悶","形容詞","정말 답답해요.","真的很鬱悶。"],"대단하다":[2,"了不起","形容詞","정말 대단해요.","真的很了不起。"],"따뜻하다":[2,"溫暖","形容詞","정말 따뜻해요.","真的很溫暖。"],"딱딱하다":[2,"堅硬","形容詞","정말 딱딱해요.","真的很堅硬。"],"떫다":[2,"澀","形容詞","정말 떫어요.","真的很澀。"],"똑같다":[2,"一模一樣","形容詞","정말 똑같아요.","真的很一模一樣。"],"뛰어나다":[3,"出色","形容詞","정말 뛰어나요.","真的很出色。"],"맑다":[2,"晴朗/清澈","形容詞","정말 맑아요.","真的很晴朗。"],"맛없다":[1,"不好吃","形容詞","이 음식은 맛이 없어요.","這個食物不好吃。"],"맛있다":[1,"好吃","形容詞","이 김치는 정말 맛있어요.","這個泡菜真的很好吃。"],"매끄럽다":[3,"光滑","形容詞","정말 매끄럽어요.","真的很光滑。"],"멋있다":[2,"帥氣","形容詞","정말 멋있어요.","真的很帥氣。"],"명랑하다":[3,"開朗","形容詞","정말 명랑해요.","真的很開朗。"],"모자라다":[2,"不足","形容詞","돈이 조금 모자라요.","錢有點不夠。"],"무섭다":[2,"可怕","形容詞","밤길은 무서워요.","夜路很可怕。"],"밉다":[2,"可惡","形容詞","정말 밉어요.","真的很可惡。"],"바쁘다":[1,"忙","形容詞","요즘 일이 많아서 바빠요.","最近事情很多所以很忙。"],"배부르다":[1,"飽","形容詞","배불러요.","我吃飽了。"],"배고프다":[1,"餓","形容詞","배고파요.","我肚子餓。"],"버겁다":[3,"吃力","形容詞","정말 버겁어요.","真的很吃力。"],"부끄럽다":[2,"害羞","形容詞","조금 부끄러워요.","有點害羞。"],"부드럽다":[2,"柔軟","形容詞","이 옷은 부드러워요.","這件衣服很柔軟。"],"부럽다":[2,"羨慕","形容詞","정말 부러워요.","真的很羨慕。"],"불쌍하다":[2,"可憐","形容詞","정말 불쌍해요.","真的很可憐。"],"빨갛다":[1,"紅色","形容詞","사과가 빨개요.","蘋果很紅。"],"뻔하다":[2,"明顯","形容詞","결과가 뻔해요.","結果很明顯。"],"뿌듯하다":[3,"滿足","形容詞","정말 뿌듯해요.","真的很滿足。"],"사랑스럽다":[2,"可愛","形容詞","아기가 정말 사랑스러워요.","嬰兒真的很可愛。"],"산뜻하다":[3,"清爽","形容詞","정말 산뜻해요.","真的很清爽。"],"살찌다":[2,"變胖","動詞","요즘 살쪘어요.","最近變胖了。"],"생생하다":[3,"生動","形容詞","정말 생생해요.","真的很生動。"],"서늘하다":[2,"涼爽","形容詞","정말 서늘해요.","真的很涼爽。"],"설레다":[2,"心動","動詞","저는 설레요.","我心動。"],"소중하다":[2,"珍貴","形容詞","정말 소중해요.","真的很珍貴。"],"슬기롭다":[3,"明智","形容詞","정말 슬기롭아요.","真的很明智。"],"시끄럽다":[2,"吵鬧","形容詞","밖이 너무 시끄러워요.","外面太吵了。"],"시원하다":[1,"涼爽","形容詞","정말 시원해요.","真的很涼爽。"],"신선하다":[2,"新鮮","形容詞","정말 신선해요.","真的很新鮮。"],"싹싹하다":[3,"爽快","形容詞","정말 싹싹해요.","真的很爽快。"],"아깝다":[2,"可惜","形容詞","정말 아깝아요.","真的很可惜。"],"어둡다":[2,"黑暗","形容詞","방이 너무 어두워요.","房間太暗了。"],"어리다":[2,"年幼","形容詞","그는 아직 어려요.","他還很年幼。"],"얇다":[2,"薄","形容詞","정말 얇아요.","真的很薄。"],"얼마나":[2,"多麼","副詞","이거 얼마나 예뻐요?","這個有多漂亮？"],"외롭다":[2,"孤單","形容詞","정말 외롭아요.","真的很孤單。"],"용감하다":[3,"勇敢","形容詞","정말 용감해요.","真的很勇敢。"],"우수하다":[3,"優秀","形容詞","정말 우수해요.","真的很優秀。"],"유명하다":[2,"有名","形容詞","정말 유명해요.","真的很有名。"],"익숙하다":[3,"熟悉","形容詞","정말 익숙해요.","真的很熟悉。"],"잘생기다":[1,"帥","形容詞","그 배우는 잘생겼어요.","那位演員很帥。"],"조용하다":[1,"安靜","形容詞","정말 조용해요.","真的很安靜。"],"좁다":[2,"窄","形容詞","정말 좁아요.","真的很窄。"],"즐겁다":[2,"愉快","形容詞","정말 즐겁어요.","真的很愉快。"],"차갑다":[2,"冰冷","形容詞","정말 차갑아요.","真的很冰冷。"],"착하다":[2,"善良","形容詞","정말 착해요.","真的很善良。"],"창백하다":[3,"蒼白","形容詞","정말 창백해요.","真的很蒼白。"],"천천히":[2,"慢慢地","副詞","천천히 말해 주세요.","請慢慢說。"],"친절하다":[2,"親切","形容詞","가게 직원이 정말 친절해요.","店員真的很親切。"],"커다랗다":[2,"很大","形容詞","정말 커다랗아요.","真的很很大。"],"평범하다":[3,"平凡","形容詞","정말 평범해요.","真的很平凡。"],"포근하다":[2,"溫暖舒適","形容詞","정말 포근해요.","真的很溫暖舒適。"],"피곤하다":[2,"疲倦","形容詞","오늘 너무 피곤해요.","今天太累了。"],"하얗다":[1,"白色","形容詞","눈이 하얘요.","雪是白色的。"],"현명하다":[3,"賢明","形容詞","정말 현명해요.","真的很賢明。"],"화가 나다":[2,"生氣","動詞","저는 화가 나요.","我生氣。"],"활발하다":[3,"活潑","形容詞","정말 활발해요.","真的很活潑。"],"훌륭하다":[3,"優秀","形容詞","정말 훌륭해요.","真的很優秀。"],"흐리다":[2,"陰/混濁","形容詞","오늘은 하늘이 흐려요.","今天天空陰沉。"],"힘들다":[2,"辛苦","形容詞","정말 힘들어요.","真的很辛苦。"]};
+    const WORD_DETAIL_CACHE = {};
+
+
+    // CEFR vocab (B1-B2-C1-C2 only) for English videos
+    let CEFR_VOCAB = {
+      "achieve":["B1","達成"],"advantage":["B1","優點"],"affect":["B1","影響"],"aim":["B1","目標"],"although":["B1","雖然"],"ancient":["B1","古代的"],
+      "approach":["B1","方法；接近"],"argue":["B1","爭論；主張"],"arrange":["B1","安排"],"attempt":["B1","嘗試"],"avoid":["B1","避免"],"behavior":["B1","行為"],
+      "benefit":["B1","好處"],"challenge":["B1","挑戰"],"complex":["B1","複雜的"],"conclude":["B1","結論；推斷"],"confidence":["B1","信心"],"contribute":["B1","貢獻"],
+      "create":["B1","創造"],"decision":["B1","決定"],"develop":["B1","發展"],"discover":["B1","發現"],"effect":["B1","效果"],"encourage":["B1","鼓勵"],
+      "environment":["B1","環境"],"evidence":["B1","證據"],"experience":["B1","經驗"],"factor":["B1","因素"],"global":["B1","全球的"],"improve":["B1","改善"],
+      "influence":["B1","影響"],"issue":["B1","議題"],"knowledge":["B1","知識"],"opportunity":["B1","機會"],"participate":["B1","參與"],"persuade":["B1","說服"],
+      "prevent":["B1","預防"],"process":["B1","過程"],"purpose":["B1","目的"],"reduce":["B1","減少"],"require":["B1","需要"],"research":["B1","研究"],
+      "resource":["B1","資源"],"responsibility":["B1","責任"],"skill":["B1","技能"],"solution":["B1","解決方案"],"support":["B1","支持"],"tradition":["B1","傳統"],
+      "ability":["B2","能力"],"accurate":["B2","準確的"],"analyze":["B2","分析"],"assume":["B2","假設"],"awareness":["B2","意識"],"circumstance":["B2","情況"],
+      "commitment":["B2","承諾"],"consequence":["B2","後果"],"consistent":["B2","一致的"],"context":["B2","語境；背景"],"contrast":["B2","對比"],"controversial":["B2","有爭議的"],
+      "crucial":["B2","關鍵的"],"debate":["B2","辯論"],"decline":["B2","下降；拒絕"],"demonstrate":["B2","證明；展示"],"diverse":["B2","多樣的"],"efficient":["B2","有效率的"],
+      "emphasize":["B2","強調"],"estimate":["B2","估計"],"evaluate":["B2","評估"],"expand":["B2","擴展"],"fundamental":["B2","基本的"],"generate":["B2","產生"],
+      "impact":["B2","衝擊；影響"],"implication":["B2","含意；影響"],"income":["B2","收入"],"inevitable":["B2","不可避免的"],"interpret":["B2","詮釋"],"invest":["B2","投資"],
+      "justify":["B2","證明合理"],"maintain":["B2","維持"],"nevertheless":["B2","然而"],"outcome":["B2","結果"],"potential":["B2","潛力"],"previous":["B2","先前的"],
+      "priority":["B2","優先事項"],"relevant":["B2","相關的"],"remarkable":["B2","非凡的"],"significant":["B2","重要的"],"strategy":["B2","策略"],"sustainable":["B2","永續的"],
+      "tendency":["B2","傾向"],"threat":["B2","威脅"],"transform":["B2","轉變"],"ultimately":["B2","最終"],"widespread":["B2","普遍的"],
+      "abstract":["C1","抽象的"],"acknowledge":["C1","承認"],"acquire":["C1","獲得"],"advocate":["C1","提倡"],"ambiguous":["C1","模糊的"],"coherent":["C1","連貫的"],
+      "coincide":["C1","同時發生；一致"],"compelling":["C1","令人信服的"],"comprehensive":["C1","全面的"],"conceive":["C1","構想"],"constrain":["C1","限制"],"contradict":["C1","矛盾；反駁"],
+      "diminish":["C1","減少"],"distort":["C1","扭曲"],"elaborate":["C1","詳細闡述"],"empirical":["C1","實證的"],"explicit":["C1","明確的"],"facilitate":["C1","促進"],
+      "feasible":["C1","可行的"],"hierarchy":["C1","階層"],"ideology":["C1","意識形態"],"immerse":["C1","沉浸"],"implement":["C1","實施"],"inherent":["C1","固有的"],
+      "innovative":["C1","創新的"],"integrate":["C1","整合"],"legitimate":["C1","合法的；正當的"],"mediate":["C1","調解"],"notion":["C1","概念"],"obscure":["C1","模糊的；使模糊"],
+      "paradox":["C1","悖論"],"plausible":["C1","貌似合理的"],"preliminary":["C1","初步的"],"prevail":["C1","盛行；勝過"],"profound":["C1","深刻的"],"scrutinize":["C1","仔細檢查"],
+      "sophisticated":["C1","複雜精密的"],"speculate":["C1","推測"],"substantiate":["C1","證實"],"subtle":["C1","微妙的"],"theoretical":["C1","理論的"],"underlie":["C1","構成…基礎"],
+      "viable":["C1","可行的"],
+      "albeit":["C2","儘管"],"ameliorate":["C2","改善"],"articulate":["C2","清楚表達"],"catalyst":["C2","催化劑"],"cohesive":["C2","有凝聚力的"],"conundrum":["C2","難題"],
+      "delineate":["C2","描繪；界定"],"disseminate":["C2","傳播"],"epitomize":["C2","作為…典型"],"exacerbate":["C2","使惡化"],"incongruous":["C2","不協調的"],"indispensable":["C2","不可或缺的"],
+      "juxtapose":["C2","並列對照"],"meticulous":["C2","一絲不苟的"],"nuance":["C2","細微差別"],"paradigm":["C2","典範"],"pervasive":["C2","普遍瀰漫的"],"pragmatic":["C2","務實的"],
+      "precipitate":["C2","促成；倉促的"],"quintessential":["C2","典型的"],"reconcile":["C2","調和"],"salient":["C2","顯著的"],"ubiquitous":["C2","無所不在的"],"underscore":["C2","強調"]
+    };
+
+    async function loadCefrVocab() {
+      // Optional local file: frontend/cefr_vocab.json
+      // Supported formats:
+      // 1) {"word":["B2","中文"], ...}
+      // 2) {"word":{"level":"B2","zh":"中文"}, ...}
+      // 3) [{"word":"achieve","level":"B2","zh":"達成"}, ...]
+      try {
+        const res = await fetch('./cefr_vocab.json', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const out = {};
+        const allow = new Set(['B1','B2','C1','C2']);
+        const add = (word, level, zh, pos, exEn, exZh) => {
+          const w = String(word||'').toLowerCase().trim();
+          const lv = String(level||'').toUpperCase().trim();
+          if (!w || !allow.has(lv)) return;
+          out[w] = { level: lv, zh: String(zh||'').trim(), pos: String(pos||'').trim(), example_en: String(exEn||'').trim(), example_zh: String(exZh||'').trim() };
+        };
+        if (Array.isArray(data)) {
+          data.forEach(it => add(it.word || it.lemma || it.text, it.level || it.cefr, it.zh || it.chinese || it.meaning || '', it.pos || '', it.example_en || it.example || it.example_ko || '', it.example_zh || ''));
+        } else if (data && typeof data === 'object') {
+          for (const [k,v] of Object.entries(data)) {
+            if (Array.isArray(v)) add(k, v[0], v[1], v[2] || '', v[3] || '', v[4] || '');
+            else if (v && typeof v === 'object') add(k, v.level || v.cefr, v.zh || v.chinese || v.meaning || '', v.pos || '', v.example_en || v.example || v.example_ko || '', v.example_zh || '');
+          }
+        }
+        if (Object.keys(out).length) {
+          CEFR_VOCAB = out; // replace with full local list (fast, offline)
+          console.log('[CEFR] loaded cefr_vocab.json:', Object.keys(out).length);
+        }
+      } catch (e) {
+        console.warn('[CEFR] cefr_vocab.json not loaded, using built-in list');
+      }
+    }
+
+    function getLangMode() {
+      const lang = String((state && (state.lang || (state.transcriptMeta && state.transcriptMeta.lang))) || (document.getElementById('langSelect') ? document.getElementById('langSelect').value : '') || '').toLowerCase();
+      if (lang.startsWith('en')) return 'CEFR';
+      if (lang.startsWith('ko')) return 'TOPIK';
+      // default: detect by transcript content
+      const sample = (state && state.transcript ? state.transcript.slice(0,3).map(x=>x.text||'').join(' ') : '');
+      if (/[A-Za-z]/.test(sample) && !/[\uac00-\ud7a3]/.test(sample)) return 'CEFR';
+      return 'TOPIK';
+    }
+
+    function cefrLevelRank(lv) {
+      const m = {B1:1,B2:2,C1:3,C2:4};
+      return m[String(lv||'').toUpperCase()] || 99;
+    }
+    function lookupCefr(word) {
+      const key = String(word||'').toLowerCase().trim();
+      if (!key) return null;
+      const v = CEFR_VOCAB[key];
+      if (!v) return null;
+      if (Array.isArray(v)) {
+        return { level: v[0], zh: v[1] || '', pos: v[2] || guessEnglishPos(key), example_en: v[3] || '', example_zh: v[4] || '' };
+      }
+      return {
+        level: v.level || v.cefr || '',
+        zh: v.zh || '',
+        pos: v.pos || guessEnglishPos(key),
+        example_en: v.example_en || v.example || '',
+        example_zh: v.example_zh || ''
+      };
+    }
+    function guessEnglishPos(word){
+      if (/(tion|sion|ment|ness|ity|ism|ence|ance|er|or|ship)$/.test(word)) return '名詞';
+      if (/(ly)$/.test(word)) return '副詞';
+      if (/(ive|ous|ful|less|able|ible|al|ic|ent|ant)$/.test(word)) return '形容詞';
+      if (/(ate|ify|ise|ize)$/.test(word)) return '動詞';
+      return '單字';
+    }
+    function resolveCefrWord(word) {
+      const raw = String(word||'').toLowerCase().replace(/[^a-z'-]/g,'');
+      if (!raw) return null;
+      const cands = [raw];
+      const rules = [
+        [/ies$/,'y'], [/ing$/,''], [/ing$/,'e'], [/ed$/,''], [/ed$/,'e'], [/es$/,''], [/s$/,''], [/ly$/,''], [/ment$/,''], [/tion$/,'t'], [/ation$/,'ate']
+      ];
+      for (const [re,rep] of rules) { if (re.test(raw)) cands.push(raw.replace(re,rep)); }
+      for (const c of cands) { if (lookupCefr(c)) return c; }
+      return null;
+    }
+    function isAllowedCefrLevel(level) {
+      return ['B1','B2','C1','C2'].includes(String(level||'').toUpperCase());
+    }
+    function lookupTopik(word) {
+      const v = TOPIK_VOCAB[word];
+      if (v == null) return null;
+      if (Array.isArray(v)) return { level: Number(v[0])||0, zh: String(v[1]||''), pos: String(v[2]||''), example_ko: String(v[3]||''), example_zh: String(v[4]||'') };
+      if (typeof v === 'object') return { level: Number(v.level)||0, zh: String(v.zh||''), pos: String(v.pos||''), example_ko: String(v.example_ko||''), example_zh: String(v.example_zh||'') };
+      return { level: Number(v)||0, zh:'', pos:'', example_ko:'', example_zh:'' };
+    }
+
+    const TOPIK_SUFFIXES = [
+      "겠습니다", "했습니다", "였습니다", "습니다", "입니다", "합니다", "습니까",
+      "겠어요", "했어요", "였어요", "었어요", "았어요", "겠어", "했어", "였어", "었어", "았어",
+      "이에요", "해요", "해서", "하면", "하는", "하고", "해도", "해야", "하지",
+      "아요", "어요", "여요", "에서", "에게", "으로", "까지", "부터", "처럼",
+      "은", "는", "이", "가", "을", "를", "도", "의", "에", "만", "와", "과", "로", "해",
+      "다", "요", "고", "면", "서", "지", "게", "네", "죠"
+    ];
+
+    function topikCandidates(token) {
+      const t = String(token || "").replace(/[^\uAC00-\uD7A3]/g, "");
+      if (!t) return [];
+      const out = [];
+      const add = (c) => { if (c && out.indexOf(c) === -1) out.push(c); };
+      add(t);
+      for (const suf of TOPIK_SUFFIXES) {
+        if (!t.endsWith(suf)) continue;
+        const stem = t.slice(0, -suf.length);
+        if (!stem) continue;
+        const verbEnding = /^(겠|했|였|었|았|습|입|합|해|하|아요|어요|여요|다|요|고|면|서|지|게|는|은)/.test(suf);
+        if (verbEnding) {
+          add(stem + "다");
+          if (/^(해|하|합)/.test(suf) || stem.endsWith("하")) add(stem + "하다");
+        }
+        add(stem);
+        if (stem.endsWith("하")) add(stem + "다");
+        if (stem.endsWith("해")) add(stem.slice(0, -1) + "하다");
+        if (stem.length > 1 && (stem.endsWith("아") || stem.endsWith("어"))) {
+          add(stem.slice(0, -1) + "다");
+        }
+      }
+      return out;
+    }
+
+    function resolveTopikWord(word) {
+      for (const c of topikCandidates(word)) {
+        if (lookupTopik(c)) return c;
+      }
+      return null;
+    }
+
+    function analyzeTopik(text) {
+      if (!text) return [];
+      const mode = getLangMode();
+      const isCefr = mode === 'CEFR';
+      const tokens = isCefr
+        ? (String(text).match(/[A-Za-z][A-Za-z'-]*/g) || []).map(t => t.toLowerCase())
+        : (String(text).match(/[\uac00-\ud7a3]+/g) || []);
+      const seen = new Set();
+      const found = [];
+      for (const tok of tokens) {
+        const matched = isCefr ? resolveCefrWord(tok) : resolveTopikWord(tok);
+        if (!matched || seen.has(matched)) continue;
+        const info = isCefr ? lookupCefr(matched) : lookupTopik(matched);
+        if (!info) continue;
+        if (isCefr && !isAllowedCefrLevel(info.level)) continue; // only B1-B2-C1-C2
+        seen.add(matched);
+        found.push({
+          word: matched,
+          level: info.level,
+          zh: info.zh||'',
+          pos: info.pos||'',
+          example_ko: info.example_ko||'',
+          example_en: info.example_en||'',
+          example_zh: info.example_zh||'',
+          scheme: mode
+        });
+      }
+      found.sort((a,b) => {
+        if (isCefr) return (cefrLevelRank(a.level) - cefrLevelRank(b.level)) || a.word.localeCompare(b.word);
+        return (Number(a.level)-Number(b.level)) || a.word.localeCompare(b.word);
+      });
+      return found;
+    }
+
+    function renderTopikTags(words) {
+      if (!words || !words.length) return '';
+      return '<div class="topik-tags">' + words.map(w => {
+        const scheme = String(w.scheme || getLangMode() || 'TOPIK').toUpperCase();
+        const lv = (scheme === 'CEFR') ? String(w.level || '').toUpperCase() : (Number(w.level) || 0);
+        const lvLabel = (scheme === 'CEFR') ? ('CEFR ' + lv) : ('TOPIK ' + lv);
+        const lvClass = (scheme === 'CEFR') ? ('lv-' + String(lv).toLowerCase()) : ('lv-' + lv);
+        const zh = String(w.zh || '').trim();
+        return '<button type="button" class="topik-tag ' + escapeHtml(lvClass) + '" data-word="' + escapeHtml(w.word) + '" data-zh="' + escapeHtml(zh) + '" data-level="' + escapeHtml(String(lv)) + '" data-scheme="' + escapeHtml(scheme) + '" title="點擊查看詳情">' +
+          '<span class="lv">' + escapeHtml(lvLabel) + '</span>' +
+          '<span class="wd">' + escapeHtml(w.word) + '</span>' +
+          '<span class="zh" style="display:none;color:#2f5f56;font-weight:500;">' + escapeHtml(zh || '（點擊看詳情）') + '</span>' +
+        '</button>';
+      }).join('') + '</div>';
+    }
+
+    // =========================
+    // YouTube IFrame API
+    // =========================
+    function loadYouTubeAPI() {
+      if (window.YT && window.YT.Player) {
+        return;
+      }
+      const tag = document.createElement("script");
+      tag.src = "https://www.youtube.com/iframe_api";
+      document.head.appendChild(tag);
+    }
+
+    window.onYouTubeIframeAPIReady = function () {
+      state.playerReady = true;
+      if (state.pendingVideoId) {
+        createOrLoadPlayer(state.pendingVideoId);
+        state.pendingVideoId = null;
+      }
+    };
+
+    function createOrLoadPlayer(videoId) {
+      if (!videoId) return;
+      state.currentVideoId = videoId;
+
+      // YouTube IFrame API 在 file:// 下常出現 Error 153（播放器設定錯誤）
+      if (window.location.protocol === "file:") {
+        showStatus(
+          "偵測到你正在用 file:// 直接開啟頁面，YouTube 播放器可能會出現錯誤 153。請改用本機靜態伺服器開啟前端（見下方指令），再重新載入。",
+          "warn"
+        );
+      }
+
+      if (!state.playerReady || !(window.YT && window.YT.Player)) {
+        state.pendingVideoId = videoId;
+        loadYouTubeAPI();
+        return;
+      }
+
+      if (state.player && typeof state.player.loadVideoById === "function") {
+        try {
+          state.player.loadVideoById({ videoId: videoId, startSeconds: 0 });
+          playerPlaceholder.style.display = "none";
+          return;
+        } catch (e) {
+          // fall through to recreate
+        }
+      }
+
+      // Rebuild player container (YT.Player replaces the element with an iframe)
+      const playerEl = document.getElementById("player");
+      if (!playerEl) {
+        const wrap = document.querySelector(".player-aspect");
+        const div = document.createElement("div");
+        div.id = "player";
+        wrap.appendChild(div);
+      } else if (playerEl.tagName && playerEl.tagName.toLowerCase() === "iframe") {
+        // already replaced by iframe but state.player missing/broken; recreate container
+        const wrap = document.querySelector(".player-aspect");
+        playerEl.remove();
+        const div = document.createElement("div");
+        div.id = "player";
+        wrap.appendChild(div);
+      }
+
+      playerPlaceholder.style.display = "none";
+      const playerVars = {
+        rel: 0,
+        modestbranding: 1,
+        playsinline: 1,
+        enablejsapi: 1
+      };
+      if (window.location.origin && window.location.origin !== "null" && /^https?:$/.test(window.location.protocol)) {
+        playerVars.origin = window.location.origin;
+      }
+
+      try {
+        state.player = new YT.Player("player", {
+          videoId: videoId,
+          playerVars: playerVars,
+          events: {
+            onReady: function () {
+              playerPlaceholder.style.display = "none";
+              startSyncLoop();
+            },
+            onStateChange: function (e) {
+              if (e && e.data === 1) startSyncLoop();
+            },
+            onError: function (e) {
+              const code = e && e.data;
+              console.warn("YouTube player error:", code);
+              if (window.location.protocol === "file:") {
+                showStatus(
+                  "YouTube 播放器錯誤（代碼 " + code + "）。這通常是因為用 file:// 直接開啟造成。請改用本機靜態伺服器開啟：http://127.0.0.1:5500（指令見下方）。字幕清單與收錄功能仍可使用。",
+                  "error"
+                );
+              } else {
+                showStatus("YouTube 播放器發生錯誤（代碼 " + code + "）。請確認影片可播放，或稍後再試。", "error");
+              }
+            }
+          }
+        });
+      } catch (err) {
+        console.error("YT.Player init failed:", err);
+        showStatus("播放器初始化失敗。請改用本機靜態伺服器開啟前端（http://127.0.0.1:5500）。", "error");
+      }
+    }
+
+    function seekTo(seconds) {
+      const sec = Math.max(0, Number(seconds) || 0);
+      if (state.player && typeof state.player.seekTo === "function") {
+        try {
+          state.player.seekTo(sec, true);
+          if (typeof state.player.playVideo === "function") {
+            state.player.playVideo();
+          }
+        } catch (e) {
+          console.warn("seekTo failed:", e);
+        }
+      }
+    }
+
+    function getCurrentTimeSafe() {
+      if (state.player && typeof state.player.getCurrentTime === "function") {
+        try { return Number(state.player.getCurrentTime()) || 0; } catch (e) { return 0; }
+      }
+      return 0;
+    }
+
+    // =========================
+    // Transcript rendering
+    // =========================
+    function tokenizeText(text) {
+      // Split into space-delimited tokens but keep punctuation attached for display.
+      const raw = String(text || "").trim();
+      if (!raw) return [];
+      return raw.split(/\s+/).filter(Boolean);
+    }
+
+    function cleanWordToken(tok) {
+      return String(tok || "").replace(/[^\uAC00-\uD7A3A-Za-z0-9\u3131-\u318E]/g, "");
+    }
+
+    function renderKaraokeText(text, activeWordIndex, isActiveRow) {
+      const tokens = tokenizeText(text);
+      if (!tokens.length) return escapeHtml(text);
+      return tokens.map((tok, i) => {
+        let cls = "word";
+        if (isActiveRow) {
+          if (i < activeWordIndex) cls += " spoken";
+          else if (i === activeWordIndex) cls += " current";
+          else cls += " upcoming";
+        }
+        const clean = cleanWordToken(tok);
+        const dataWord = clean ? (' data-word="' + escapeHtml(clean) + '" title="點擊查看單字詳情"') : '';
+        return '<span class="' + cls + '" data-wi="' + i + '"' + dataWord + '>' + escapeHtml(tok) + '</span>' + (i < tokens.length - 1 ? ' ' : '');
+      }).join("");
+    }
+
+    function renderTranscript() {
+      const items = state.transcript;
+      transcriptCount.textContent = items.length + " 句";
+
+      if (!items.length) {
+        transcriptList.innerHTML = '<li class="empty-state"><div class="empty-icon">☷</div><p>沒有可顯示的逐字稿</p><p class="empty-sub">請確認影片是否有字幕，或嘗試切換語言。</p></li>';
+        return;
+      }
+
+      const studyKeys = new Set(state.studyItems.map(it => studyKey(it.videoId, it.start, it.text)));
+      transcriptList.innerHTML = items.map((item, idx) => {
+        const key = studyKey(state.currentVideoId, item.start, item.text);
+        const added = studyKeys.has(key);
+        const time = formatTime(item.start);
+        const translation = (item.translation || "").trim();
+        return (
+          '<li class="t-item' + (idx === state.activeIndex ? ' active' : '') + (added ? ' added' : '') + '" data-index="' + idx + '" data-start="' + item.start + '">' +
+            '<div class="t-time" title="跳轉到 ' + escapeHtml(time) + '">' + escapeHtml(time) + '</div>' +
+            '<div class="t-body">' +
+              '<p class="t-text" data-text-index="' + idx + '">' + renderKaraokeText(item.text, -1, false) + '</p>' +
+              (translation ? '<p class="t-translation">' + escapeHtml(translation) + '</p>' : '') +
+            '</div>' +
+            '<div class="t-actions">' +
+              '<button class="btn-add' + (added ? ' added' : '') + '" data-add-index="' + idx + '" aria-label="收錄此句" title="' + (added ? '已收錄（可再點擊取消）' : '收錄到學習清單') + '">' + (added ? '✓' : '+') + '</button>' +
+            '</div>' +
+          '</li>'
+        );
+      }).join("");
+    }
+
+    function updateActiveRow(index) {
+      if (index === state.activeIndex) return;
+      // clear previous row word classes
+      const prev = transcriptList.querySelector('.t-item.active');
+      if (prev) {
+        prev.classList.remove('active');
+        const prevIdx = Number(prev.getAttribute('data-index'));
+        const prevTextEl = prev.querySelector('.t-text');
+        if (prevTextEl && state.transcript[prevIdx]) {
+          prevTextEl.innerHTML = renderKaraokeText(state.transcript[prevIdx].text, -1, false);
+        }
+      }
+      state.activeIndex = index;
+      if (index < 0) return;
+      const next = transcriptList.querySelector('.t-item[data-index="' + index + '"]');
+      if (next) {
+        next.classList.add('active');
+        const listRect = transcriptList.getBoundingClientRect();
+        const rowRect = next.getBoundingClientRect();
+        const above = rowRect.top < listRect.top + 40;
+        const below = rowRect.bottom > listRect.bottom - 40;
+        if (above || below) {
+          next.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      }
+    }
+
+    function updateKaraokeWords(index, currentTime) {
+      if (index < 0) return;
+      const item = state.transcript[index];
+      if (!item) return;
+      const row = transcriptList.querySelector('.t-item[data-index="' + index + '"]');
+      if (!row) return;
+      const textEl = row.querySelector('.t-text');
+      if (!textEl) return;
+      const tokens = tokenizeText(item.text);
+      if (!tokens.length) return;
+
+      const duration = Math.max(Number(item.duration) || 0, 0.6);
+      const elapsed = Math.max(0, Math.min(duration, currentTime - Number(item.start || 0)));
+      const progress = Math.max(0, Math.min(0.999, elapsed / duration));
+      const activeWordIndex = Math.min(tokens.length - 1, Math.floor(progress * tokens.length));
+
+      // Update only when changed
+      const prev = Number(textEl.getAttribute('data-active-word'));
+      if (prev === activeWordIndex) return;
+      textEl.setAttribute('data-active-word', String(activeWordIndex));
+
+      const spans = textEl.querySelectorAll('.word');
+      spans.forEach((span, i) => {
+        span.classList.toggle('spoken', i < activeWordIndex);
+        span.classList.toggle('current', i === activeWordIndex);
+        span.classList.toggle('upcoming', i > activeWordIndex);
+      });
+    }
+
+    function syncHighlight() {
+      const items = state.transcript;
+      if (!items.length) return;
+      const t = getCurrentTimeSafe();
+      currentTimeLabel.textContent = formatTime(t);
+
+      let idx = -1;
+      for (let i = 0; i < items.length; i++) {
+        if (t >= items[i].start) idx = i;
+        else break;
+      }
+      // if current time is beyond item end, keep highlight on that item (karaoke will clamp)
+      updateActiveRow(idx);
+      if (idx >= 0) updateKaraokeWords(idx, t);
+    }
+
+    function startSyncLoop() {
+      if (state.pollTimer) return;
+      state.pollTimer = setInterval(syncHighlight, 350);
+    }
+
+    // =========================
+    // Study list
+    // =========================
+    function addToStudy(index) {
+      const item = state.transcript[index];
+      if (!item) return;
+      const key = studyKey(state.currentVideoId, item.start, item.text);
+      const exists = state.studyItems.findIndex(it => studyKey(it.videoId, it.start, it.text) === key);
+      if (exists >= 0) {
+        state.studyItems.splice(exists, 1);
+        renderStudyList();
+        renderTranscript();
+        showStatus('已從學習清單移除該句。', 'info');
+        return;
+      }
+      state.studyItems.push({
+        videoId: state.currentVideoId,
+        start: item.start,
+        text: item.text,
+        translation: item.translation || ""
+      });
+      renderStudyList();
+      renderTranscript();
+      showStatus('已收錄到學習清單。', 'success');
+    }
+
+    function removeFromStudy(idx) {
+      state.studyItems.splice(idx, 1);
+      renderStudyList();
+      renderTranscript();
+    }
+
+    function clearStudyList() {
+      if (!state.studyItems.length) return;
+      if (!confirm('確定要清空學習清單嗎？')) return;
+      state.studyItems = [];
+      renderStudyList();
+      renderTranscript();
+      showStatus('學習清單已清空。', 'info');
+    }
+
+    function renderTopikSummary() {
+      const el = document.getElementById('topikSummary');
+      const countEl = document.getElementById('topikCount');
+      const titleEl = document.getElementById('vocabPanelTitle');
+      const hintEl = document.getElementById('vocabPanelHint');
+      const allText = state.transcript.map(it => it.text || '').join(' ');
+      const words = analyzeTopik(allText);
+      const mode = getLangMode();
+      const isCefr = mode === 'CEFR';
+      countEl.textContent = words.length + ' 個';
+      if (titleEl) titleEl.textContent = isCefr ? 'CEFR 單字分級（B1–C2）' : 'TOPIK 單字分級（1～6）';
+      if (hintEl) hintEl.textContent = isCefr ? '逐字稿中出現的英文詞彙（自動分級 B1～C2）' : '逐字稿中出現的 TOPIK 詞彙（自動分級 1～6）';
+      if (!words.length) {
+        el.innerHTML = '<p class="topik-empty">' + (isCefr
+          ? '未在目前逐字稿中偵測到 B1-B2-C1-C2 CEFR 詞彙（可再擴充 CEFR_VOCAB）。'
+          : '未在目前逐字稿中偵測到 TOPIK 詞表單字（可擴充 backend/topik_vocab.json）。') + '</p>';
+        return;
+      }
+      const groups = {};
+      for (const w of words) {
+        const lv = isCefr ? String(w.level || '').toUpperCase() : (Number(w.level) || 0);
+        const key = String(lv);
+        groups[key] = groups[key] || [];
+        groups[key].push(w);
+      }
+      const levels = Object.keys(groups).sort((a,b)=> isCefr ? (cefrLevelRank(a)-cefrLevelRank(b)) : (Number(a)-Number(b)));
+      el.innerHTML = '<div class="topik-groups">' + levels.map(lv => {
+        const tags = renderTopikTags(groups[lv]);
+        const label = isCefr ? ('CEFR ' + lv) : ('TOPIK ' + lv);
+        return '<div class="topik-group"><div class="topik-group-label">' + escapeHtml(label) + '</div><div style="display:flex;flex-wrap:wrap;gap:6px;flex:1;">' + tags + '</div></div>';
+      }).join('') + '</div>';
+      bindTopikTagClicks();
+    }
+
+    function renderStudyList() {
+      studyCount.textContent = state.studyItems.length + " 句";
+      if (!state.studyItems.length) {
+        studyList.innerHTML = '<li class="study-empty"><p>尚未收錄句子</p><p class="empty-sub">在左側逐字稿按「＋」加入。<br />收錄後可一鍵匯出雙欄文字。</p></li>';
+        updateExportPreview();
+        return;
+      }
+      studyList.innerHTML = state.studyItems.map((item, idx) => {
+        const topikWords = analyzeTopik(item.text);
+        const translation = (item.translation || "").trim();
+        return (
+          '<li class="s-item">' +
+            '<div class="s-main">' +
+              '<button class="s-time" data-seek="' + item.start + '" data-vid="' + escapeHtml(item.videoId) + '" title="跳轉到此時間">' + escapeHtml(formatTime(item.start)) + '</button>' +
+              '<p class="s-text">' + escapeHtml(item.text) + '</p>' +
+              (translation ? '<p class="t-translation">' + escapeHtml(translation) + '</p>' : '') +
+              (topikWords.length ? renderTopikTags(topikWords) : '<div class="study-topik-summary">未偵測到 TOPIK 詞表中的單字（可擴充詞表）</div>') +
+            '</div>' +
+            '<button class="s-remove" data-remove="' + idx + '" aria-label="移除" title="移除">×</button>' +
+          '</li>'
+        );
+      }).join("");
+      updateExportPreview();
+    }
+
+    function buildExportText(separator) {
+      const sep = separator === "|" ? " | " : "\t";
+      return state.studyItems.map(item => {
+        const text = String(item.text || "").replace(/[\r\n\t]+/g, " ").trim();
+        const translation = String(item.translation || "").replace(/[\r\n\t]+/g, " ").trim();
+        const time = formatTime(item.start);
+        const col2 = translation || time;
+        if (separator === "|") {
+          return text.replace(/\|/g, "¦") + sep + col2.replace(/\|/g, "¦");
+        }
+        return text + sep + col2;
+      }).join("\n");
+    }
+
+    function updateExportPreview() {
+      exportPreview.value = buildExportText(state.lastExportSeparator);
+      exportFormatLabel.textContent = state.lastExportSeparator === "|" ? "| 分隔" : "Tab 分隔";
+    }
+
+    async function copyExport(separator) {
+      state.lastExportSeparator = separator;
+      updateExportPreview();
+      const text = buildExportText(separator);
+      if (!text) {
+        showStatus('學習清單是空的，先收錄幾句再匯出。', 'warn');
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        showStatus('已複製到剪貼簿（' + (separator === '|' ? '| 分隔' : 'Tab 分隔') + '，共 ' + state.studyItems.length + ' 句）。', 'success');
+      } catch (e) {
+        exportPreview.focus();
+        exportPreview.select();
+        const ok = document.execCommand('copy');
+        if (ok) {
+          showStatus('已複製到剪貼簿（' + (separator === '|' ? '| 分隔' : 'Tab 分隔') + '）。', 'success');
+        } else {
+          showStatus('無法自動複製，請手動從下方預覽框複製。', 'warn');
+        }
+      }
+    }
+
+    // =========================
+    // Word detail / TTS
+    // =========================
+    function speakWord(text, langHint) {
+      const t = String(text || '').trim();
+      if (!t) return;
+      if (!('speechSynthesis' in window)) {
+        alert('此瀏覽器不支援語音朗讀（SpeechSynthesis）。');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const mode = langHint || getLangMode();
+      const isEnglish = mode === 'CEFR' || String(mode).toLowerCase().startsWith('en');
+      const u = new SpeechSynthesisUtterance(t);
+      u.lang = isEnglish ? 'en-US' : 'ko-KR';
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      const want = isEnglish ? 'en' : 'ko';
+      const voice = voices.find(v => (v.lang || '').toLowerCase().startsWith(want));
+      if (voice) u.voice = voice;
+      u.rate = 0.95;
+      window.speechSynthesis.speak(u);
+    }
+    function speakKorean(text) { return speakWord(text, 'TOPIK'); }
+
+    function hasUsableWordDetail(detail) {
+      if (!detail || !String(detail.word || '').trim()) return false;
+      return detail.source !== 'loading';
+    }
+
+    function hideWordDetailCard() {
+      const el = document.getElementById('wordDetailCard');
+      if (el) { el.style.display = 'none'; el.innerHTML = ''; }
+    }
+
+    function renderWordDetailCard(detail) {
+      const el = document.getElementById('wordDetailCard');
+      if (!el) return false;
+      if (!hasUsableWordDetail(detail)) {
+        hideWordDetailCard();
+        return false;
+      }
+      const word = String(detail.word || '').trim();
+      const rawLevel = detail.level;
+      const levelNum = Number(rawLevel) || 0;
+      const levelText = (typeof rawLevel === 'string' && !/^\d+$/.test(rawLevel.trim())) ? rawLevel.trim().toUpperCase() : (levelNum ? String(levelNum) : '');
+      const scheme = String(detail.scheme || ((levelText && /^[A-C][12]$/.test(levelText)) ? 'CEFR' : 'TOPIK')).toUpperCase();
+      const zh = String(detail.zh || '').trim();
+      const pos = String(detail.pos || '').trim();
+      const exampleKo = String(detail.example_en || detail.example_ko || '').trim();
+      const exampleZh = String(detail.example_zh || '').trim();
+      const source = String(detail.source || 'local-dict');
+      const sourceLabel = source === 'local-dict' ? '本機字典'
+        : source === 'online-translate' ? '線上翻譯'
+        : source === 'cache' ? '快取'
+        : '基本資料';
+      const levelLabel = levelText ? ((scheme === 'CEFR') ? ('CEFR ' + levelText) : ('TOPIK ' + levelText)) : '';
+      el.style.display = 'block';
+      el.innerHTML =
+        '<div class="wd-head">' +
+          '<div>' +
+            '<p class="wd-word">' + escapeHtml(word) + '</p>' +
+            (zh ? '<div class="wd-zh">' + escapeHtml(zh) + '</div>' : '') +
+            '<div class="wd-meta">' +
+              (levelLabel ? '<span class="wd-pill">' + escapeHtml(levelLabel) + '</span>' : '') +
+              (pos ? '<span class="wd-pill pos">' + escapeHtml(pos) + '</span>' : '') +
+              '<span class="wd-pill">' + escapeHtml(sourceLabel) + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="wd-actions">' +
+            '<button type="button" class="btn-speak" id="speakWordBtn" data-speak="' + escapeHtml(word) + '">🔊 播放發音</button>' +
+          '</div>' +
+        '</div>' +
+        ((exampleKo || exampleZh) ?
+          '<div class="wd-example">' +
+            '<div class="wd-label">例句</div>' +
+            (exampleKo ? '<p class="wd-ex-ko">' + escapeHtml(exampleKo) + '</p>' : '') +
+            (exampleZh ? '<p class="wd-ex-zh">' + escapeHtml(exampleZh) + '</p>' : '') +
+          '</div>' : '');
+      try { el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
+      return true;
+    }
+
+    async function showWordDetail(word) {
+      if (!word) return false;
+      const query = String(word).trim();
+      if (!query) return false;
+      const mode = getLangMode();
+      const isCefr = mode === 'CEFR';
+
+      // 1) 本機內嵌字典（先嘗試原形與去詞尾變化）
+      if (isCefr) {
+        const resolved = resolveCefrWord(query) || query.toLowerCase();
+        const local = lookupCefr(resolved) || lookupCefr(query.toLowerCase());
+        if (local) {
+          const localWord = lookupCefr(resolved) ? resolved : query.toLowerCase();
+          return renderWordDetailCard({
+            word: localWord,
+            found: true,
+            level: local.level,
+            zh: local.zh,
+            pos: local.pos,
+            example_ko: local.example_ko,
+            example_en: local.example_en,
+            example_zh: local.example_zh,
+            source: 'local-dict',
+            scheme: 'CEFR'
+          });
+        }
+      } else {
+        const resolved = resolveTopikWord(query) || query;
+        const local = lookupTopik(resolved) || lookupTopik(query);
+        if (local) {
+          const localWord = lookupTopik(resolved) ? resolved : query;
+          return renderWordDetailCard({
+            word: localWord,
+            found: true,
+            level: local.level,
+            zh: local.zh,
+            pos: local.pos,
+            example_ko: local.example_ko,
+            example_zh: local.example_zh,
+            source: 'local-dict',
+            scheme: 'TOPIK'
+          });
+        }
+      }
+
+      // 2) 前端既有快取（只採用有內容的資料）
+      const cacheKey = (isCefr ? 'CEFR:' : 'TOPIK:') + query.toLowerCase();
+      if (Object.prototype.hasOwnProperty.call(WORD_DETAIL_CACHE, cacheKey)) {
+        const cached = WORD_DETAIL_CACHE[cacheKey];
+        if (hasUsableWordDetail(cached)) return renderWordDetailCard(cached);
+      }
+
+      // 3) 後端查詢（韓文可用既有 API；英文若本機 CEFR 未命中則不走韓文翻譯）
+      let detail = null;
+      if (!isCefr) {
+        try {
+          const res = await fetch(API_BASE + '/api/word_detail?word=' + encodeURIComponent(query) + '&lang=ko');
+          if (res.ok) detail = await res.json();
+        } catch (e) {
+          detail = null;
+        }
+      }
+      if (!hasUsableWordDetail(detail)) {
+        detail = {
+          word: query,
+          found: false,
+          level: 0,
+          zh: '',
+          pos: _guessPosClient(query, isCefr),
+          example_ko: '',
+          example_zh: '',
+          source: 'fallback',
+          scheme: mode
+        };
+      } else {
+        detail.scheme = detail.scheme || mode;
+      }
+      WORD_DETAIL_CACHE[cacheKey] = detail;
+      if (detail.word) WORD_DETAIL_CACHE[(isCefr ? 'CEFR:' : 'TOPIK:') + String(detail.word).toLowerCase()] = detail;
+      return renderWordDetailCard(detail);
+    }
+
+    function _guessPosClient(word, isCefr) {
+      if (isCefr) return guessEnglishPos(String(word||'').toLowerCase());
+      if (/(하다|되다|지다)$/.test(word)) return '動詞';
+      if (/다$/.test(word)) return '動詞/形容詞';
+      return '名詞';
+    }
+
+    // =========================
+    // History (localStorage)
+    // =========================
+    const HISTORY_KEY = 'yt_transcript_history_v1';
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+    function saveHistory(list) {
+      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 12))); } catch (e) {}
+    }
+    function upsertHistory(entry) {
+      const list = loadHistory();
+      const key = entry.videoId + '|' + entry.lang;
+      const next = [entry, ...list.filter(x => (x.videoId + '|' + x.lang) !== key)];
+      saveHistory(next);
+      renderHistory();
+    }
+    function renderHistory() {
+      const el = document.getElementById('historyList');
+      const list = loadHistory();
+      if (!list.length) {
+        el.innerHTML = '<p class="history-empty">尚無紀錄</p>';
+        return;
+      }
+      el.innerHTML = list.map((h, i) => {
+        const label = (h.title || h.videoId || '影片');
+        const meta = (h.lang || '') + (h.hasTranslation ? '·中' : '');
+        return '<button type="button" class="history-item" data-hidx="' + i + '" title="' + escapeHtml(h.url || '') + '">' +
+          escapeHtml(label) + '<span class="hid">' + escapeHtml(meta) + '</span></button>';
+      }).join('');
+    }
+    function clearHistory() {
+      saveHistory([]);
+      renderHistory();
+    }
+
+    // =========================
+    // Fetch transcript
+    // =========================
+    async function fetchTranscript() {
+      const url = urlInput.value.trim();
+      const lang = langSelect.value;
+      const videoId = extractVideoId(url);
+
+      if (!url) {
+        showStatus('請先貼上 YouTube 影片網址。', 'warn');
+        urlInput.focus();
+        return;
+      }
+      if (!videoId) {
+        showStatus('無法辨識 YouTube 影片 ID。請確認網址格式（例如 https://www.youtube.com/watch?v=...）。', 'error');
+        return;
+      }
+
+      hideStatus();
+      setLoading(true);
+      showStatus('正在向本機後端抓取字幕（' + lang + '）…', 'info');
+
+      createOrLoadPlayer(videoId);
+
+      try {
+        const transLang = (lang === 'zh-Hant' || lang === 'zh-TW') ? '' : 'zh-Hant';
+        const endpoint = API_BASE + '/api/transcript?url=' + encodeURIComponent(url) + '&lang=' + encodeURIComponent(lang) + '&trans_lang=' + encodeURIComponent(transLang);
+
+        let res = await fetch(endpoint, { method: 'GET' });
+        let payload = await res.json();
+
+        if (!res.ok) {
+          const detail = payload && payload.detail ? payload.detail : ('HTTP ' + res.status);
+          throw new Error(detail);
+        }
+        // 若快取結果沒有中文翻譯，且使用者需要中文翻譯，則強制重抓一次
+        if (transLang && !payload.has_translation && payload.cached) {
+          showStatus('偵測到舊快取沒有中文翻譯，重新抓取中…', 'info');
+          const endpoint2 = endpoint + '&nocache=true';
+          const res2 = await fetch(endpoint2, { method: 'GET' });
+          const payload2 = await res2.json();
+          if (res2.ok) payload = payload2;
+        }
+
+        const items = Array.isArray(payload.items) ? payload.items : [];
+        state.transcript = items.map(it => ({
+          start: Number(it.start) || 0,
+          duration: Number(it.duration) || 0,
+          text: String(it.text || '').trim(),
+          translation: String(it.translation || '').trim()
+        })).filter(it => it.text);
+
+        state.currentVideoId = payload.video_id || videoId;
+        state.lang = payload.lang || lang;
+        state.transcriptMeta = { lang: payload.lang || lang, source: payload.source || '' };
+        state.activeIndex = -1;
+        state.isPreviewMode = false;
+
+        renderTranscript();
+      renderTopikSummary();
+
+        const cachedNote = payload.cached ? '（來自快取）' : '';
+        const transNote = payload.has_translation ? ' / 含繁中對照' : (transLang ? ' / 無對照翻譯' : '');
+        transcriptSource.textContent = '來源：' + (payload.source || 'youtube-transcript-api') + ' / 語言：' + (payload.lang || lang) + transNote + cachedNote;
+        showStatus('成功抓取 ' + state.transcript.length + ' 句字幕' + transNote + cachedNote + '。', 'success');
+        upsertHistory({
+          url: url,
+          videoId: state.currentVideoId,
+          lang: payload.lang || lang,
+          title: payload.title || ('YouTube ' + state.currentVideoId),
+          hasTranslation: !!payload.has_translation,
+          lastFetchedAt: Date.now()
+        });
+
+        if (state.transcript.length === 0) {
+          showStatus('後端已回應，但字幕內容為空。可嘗試其他語言。', 'warn');
+        }
+      } catch (err) {
+        console.error(err);
+        const msg = (err && err.message) ? err.message : String(err);
+        const isNetwork = msg.toLowerCase().includes('failed to fetch') || msg.toLowerCase().includes('networkerror');
+
+        if (isNetwork) {
+          showStatus('無法連線到本機後端（' + API_BASE + '）。請確認後端已啟動。你也可以先載入預覽資料測試介面。', 'error', '載入預覽模式', loadPreviewMode);
+        } else {
+          showStatus('抓取失敗：' + msg + '。你可以改用其他語言，或先載入預覽模式測試介面。', 'error', '載入預覽模式', loadPreviewMode);
+        }
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    // =========================
+    // Preview mode
+    // =========================
+    function loadPreviewMode() {
+      state.transcript = MOCK_DATA.items.map(it => ({ ...it }));
+      state.currentVideoId = MOCK_DATA.video_id;
+      state.activeIndex = -1;
+      state.isPreviewMode = true;
+      urlInput.value = "https://www.youtube.com/watch?v=" + MOCK_DATA.video_id;
+      langSelect.value = "en";
+      transcriptSource.textContent = "來源：預覽假資料（Mock）";
+      createOrLoadPlayer(MOCK_DATA.video_id);
+      renderTranscript();
+      renderTopikSummary();
+      showStatus('已載入預覽模式（假資料）。可直接測試跳轉與收錄；若要抓取真實字幕，請先啟動後端後貼上 YouTube 網址。', 'info', '重新載入預覽', loadPreviewMode);
+    }
+
+    // =========================
+    // Events
+    // =========================
+    fetchBtn.addEventListener('click', fetchTranscript);
+
+    urlInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        fetchTranscript();
+      }
+    });
+
+    transcriptList.addEventListener('click', (e) => {
+      const addBtn = e.target.closest('[data-add-index]');
+      if (addBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const idx = Number(addBtn.getAttribute('data-add-index'));
+        if (!Number.isNaN(idx)) addToStudy(idx);
+        return;
+      }
+      const wordEl = e.target.closest('.t-text .word[data-word]');
+      if (wordEl) {
+        e.preventDefault();
+        e.stopPropagation();
+        const rawWord = wordEl.getAttribute('data-word');
+        if (rawWord) {
+          document.querySelectorAll('.word.active-word, .topik-tag.active-word').forEach(el => el.classList.remove('active-word'));
+          const lookup = resolveTopikWord(rawWord) || rawWord;
+          showWordDetail(lookup).then(shown => {
+            if (shown) wordEl.classList.add('active-word');
+            else wordEl.classList.remove('active-word');
+          });
+        }
+        return;
+      }
+      const row = e.target.closest('.t-item');
+      if (!row) return;
+      const idx = Number(row.getAttribute('data-index'));
+      const start = Number(row.getAttribute('data-start'));
+      if (!Number.isNaN(start)) {
+        seekTo(start);
+        updateActiveRow(idx);
+        currentTimeLabel.textContent = formatTime(start);
+      }
+    });
+
+    studyList.addEventListener('click', (e) => {
+      const removeBtn = e.target.closest('[data-remove]');
+      if (removeBtn) {
+        const idx = Number(removeBtn.getAttribute('data-remove'));
+        if (!Number.isNaN(idx)) removeFromStudy(idx);
+        return;
+      }
+      const seekBtn = e.target.closest('[data-seek]');
+      if (seekBtn) {
+        const start = Number(seekBtn.getAttribute('data-seek'));
+        const vid = seekBtn.getAttribute('data-vid');
+        if (vid && vid !== state.currentVideoId) {
+          createOrLoadPlayer(vid);
+        }
+        if (!Number.isNaN(start)) {
+          seekTo(start);
+          currentTimeLabel.textContent = formatTime(start);
+        }
+      }
+    });
+
+    // TOPIK tag click -> show detail card
+    document.addEventListener('click', function (e) {
+      const speakBtn = e.target.closest('[data-speak]');
+      if (speakBtn) {
+        e.preventDefault();
+        speakWord(speakBtn.getAttribute('data-speak'));
+        return;
+      }
+      const tag = e.target.closest('.topik-tag[data-word]');
+      if (!tag) return;
+      e.preventDefault();
+      document.querySelectorAll('.topik-tag.active-word, .word.active-word').forEach(el => el.classList.remove('active-word'));
+      tag.classList.add('active-word');
+      const word = tag.getAttribute('data-word');
+      showWordDetail(word).then(shown => { if (!shown) tag.classList.remove('active-word'); });
+    });
+
+    // Fallback: direct binding after each render (in case delegation is blocked)
+    function bindTopikTagClicks() {
+      document.querySelectorAll('.topik-tag[data-word]').forEach(tag => {
+        if (tag.dataset.bound === '1') return;
+        tag.dataset.bound = '1';
+        tag.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          document.querySelectorAll('.topik-tag.active-word, .word.active-word').forEach(el => el.classList.remove('active-word'));
+          tag.classList.add('active-word');
+          showWordDetail(tag.getAttribute('data-word')).then(shown => { if (!shown) tag.classList.remove('active-word'); });
+        });
+      });
+    }
+
+    document.getElementById('exportTabBtn').addEventListener('click', () => copyExport('\t'));
+    document.getElementById('exportPipeBtn').addEventListener('click', () => copyExport('|'));
+    document.getElementById('clearStudyBtn').addEventListener('click', clearStudyList);
+    document.getElementById('clearHistoryBtn').addEventListener('click', clearHistory);
+    document.getElementById('historyList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-hidx]');
+      if (!btn) return;
+      const idx = Number(btn.getAttribute('data-hidx'));
+      const list = loadHistory();
+      const h = list[idx];
+      if (!h) return;
+      urlInput.value = h.url || ('https://www.youtube.com/watch?v=' + h.videoId);
+      if (h.lang) langSelect.value = h.lang;
+      fetchTranscript();
+    });
+
+    // =========================
+    // Init
+    // =========================
+    async function init() {
+      document.getElementById('apiBaseLabel').textContent = API_BASE || location.origin;
+      loadYouTubeAPI();
+      renderHistory();
+      urlInput.value = '';
+      state.transcript = [];
+      state.currentVideoId = '';
+      state.lang = langSelect.value || 'en';
+      await loadCefrVocab(); // 若有 frontend/cefr_vocab.json 會自動載入
+      renderTranscript();
+      renderTopikSummary();
+      if (IS_STATIC_HOST) {
+        loadPreviewMode();
+        showStatus('目前為靜態展示模式（GitHub Pages 無後端）。已載入示範逐字稿，可直接體驗逐字稿/單字分級/單字卡功能。', 'info');
+      } else {
+        showStatus('貼上 YouTube 連結後載入逐字稿。', 'info');
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  </script>
+</body>
+</html>
+
+
