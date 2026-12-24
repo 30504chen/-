@@ -105,6 +105,19 @@
       font-size: 14px;
       max-width: 320px;
     }
+    .install-download {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 9px 16px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: var(--shadow);
+    }
+    .install-download:hover { filter: brightness(0.92); color: #fff; }
 
     /* Controls */
     .controls {
@@ -335,6 +348,103 @@
     .player-placeholder p { margin: 0; font-size: 14px; }
     .player-placeholder .ph-sub { font-size: 12px; color: #777; }
 
+    /* Fullscreen: keep the same player DOM (no iframe reload), rearrange transcript panel */
+    .transcript-panel:fullscreen {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 34%);
+      grid-template-rows: 100%;
+      width: 100vw;
+      height: 100vh;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: #0b0f0e;
+      overflow: hidden;
+    }
+    .transcript-panel:fullscreen .panel-header,
+    .transcript-panel:fullscreen .transcript-toolbar { display: none; }
+    .transcript-panel:fullscreen .player-shell {
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+      background: #000;
+      box-shadow: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      min-height: 0;
+    }
+    .transcript-panel:fullscreen .player-aspect { width: 100%; height: 100%; padding-top: 0; }
+    .transcript-panel:fullscreen .player-aspect #player,
+    .transcript-panel:fullscreen .player-aspect iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+    .transcript-panel:fullscreen #transcriptList {
+      height: 100%;
+      max-height: none;
+      margin: 0;
+      padding: 8px 0;
+      border: 0;
+      border-left: 1px solid #23302c;
+      border-radius: 0;
+      background: #101614;
+      box-shadow: none;
+      color: #e8f0ed;
+    }
+    .transcript-panel:fullscreen .t-item {
+      grid-template-columns: 56px minmax(0, 1fr) auto;
+      border-bottom-color: #1b2622;
+      padding: 12px 16px;
+    }
+    .transcript-panel:fullscreen .t-item:hover { background: #16221e; }
+    .transcript-panel:fullscreen .t-item.active { background: #17322b; box-shadow: inset 4px 0 0 #7fc5ad; }
+    .transcript-panel:fullscreen .t-time { color: #8fb3a6; }
+    .transcript-panel:fullscreen .t-text { color: #dce9e4; font-size: 16px; }
+    .transcript-panel:fullscreen .t-translation { color: #9aa8a3; }
+    .transcript-panel:fullscreen .btn-add {
+      background: #18231f;
+      border-color: #355047;
+      color: #9fc7b8;
+    }
+    .transcript-panel:fullscreen .btn-add:hover {
+      background: #23392f;
+      border-color: #7fc5ad;
+      color: #cfe3db;
+    }
+    .transcript-panel:fullscreen .btn-add.added {
+      background: #17322b;
+      border-color: #7fc5ad;
+      color: #cfe3db;
+    }
+    .transcript-panel:fullscreen .btn-add:focus-visible {
+      outline: 2px solid #7fc5ad;
+      outline-offset: 2px;
+    }
+    .transcript-panel:fullscreen .t-text .word.spoken { color: #86cbb7; }
+    .transcript-panel:fullscreen .t-text .word.current { color: #0f3f36; background: #dff1ea; box-shadow: inset 0 -2px 0 #7fc5ad; font-weight: 700; }
+    .transcript-panel:fullscreen .t-text .word.upcoming,
+    .transcript-panel:fullscreen .t-item.active .t-text .word.upcoming { color: #7d8b86; }
+    .transcript-panel:fullscreen #transcriptList::-webkit-scrollbar { width: 8px; }
+    .transcript-panel:fullscreen #transcriptList::-webkit-scrollbar-track { background: #101614; }
+    .transcript-panel:fullscreen #transcriptList::-webkit-scrollbar-thumb { background: #2c3c36; border-radius: 4px; }
+    .cinema-exit {
+      display: none;
+      position: fixed;
+      top: 12px;
+      right: 16px;
+      z-index: 10000;
+      border: 1px solid #355047;
+      background: #14201c;
+      color: #cfe3db;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .cinema-exit:hover { background: #1d3029; }
+    .transcript-panel:fullscreen .cinema-exit { display: block; }
+
     .transcript-toolbar {
       display: flex;
       align-items: center;
@@ -362,6 +472,22 @@
       border-radius: 4px;
       font-size: 11px;
     }
+    .display-mode-label { font-size: 12px; color: var(--ink-muted); white-space: nowrap; }
+    .display-mode-select {
+      font-family: inherit;
+      font-size: 12px;
+      padding: 4px 8px;
+      border: 1px solid var(--line-light);
+      border-radius: 6px;
+      background: var(--paper-warm);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .display-mode-select:focus { outline: 2px solid #7fc5ad; outline-offset: 1px; }
+    .display-notice { font-size: 12px; color: #b26a00; }
+    .display-notice[hidden] { display: none; }
+    #transcriptList[data-display-mode="source"] .t-translation { display: none !important; }
+    #transcriptList[data-display-mode="zh"] .t-text { display: none !important; }
 
     .transcript-list {
       list-style: none;
@@ -497,6 +623,27 @@
       line-height: 1.7;
     }
 
+    .md-export {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--line-light);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: #f5faf8;
+    }
+    .md-select {
+      height: 30px;
+      padding: 0 8px;
+      border: 1px solid #cfc8bb;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .md-select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
     .study-tools {
       padding: 12px 18px;
       border-bottom: 1px solid var(--line-light);
@@ -541,6 +688,25 @@
       cursor: pointer;
     }
     .btn-ghost:hover { color: var(--danger); background: #fff5f4; }
+    #translateBtn {
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      background: #fff;
+      color: var(--accent-dark);
+      font-weight: 700;
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(31, 42, 40, 0.08);
+      white-space: nowrap;
+      transition: all var(--transition);
+    }
+    #translateBtn:hover:not(:disabled) {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+    #translateBtn:disabled { opacity: 0.6; cursor: wait; }
     .tool-spacer { flex: 1; }
 
     .study-list {
@@ -647,9 +813,21 @@
     .history-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; }
     .history-title { font-size:12px; font-weight:700; color:var(--ink-muted); margin:0; }
     .history-list { display:flex; flex-wrap:wrap; gap:8px; }
-    .history-item { border:1px solid #d8d1c6; background:#fff; color:#444; border-radius:999px; padding:6px 10px; font-size:12px; cursor:pointer; font-family:inherit; max-width:100%; }
-    .history-item:hover { border-color:#9fcfc2; background:#f6fbf9; color:#1f5f53; }
-    .history-item .hid { color:#7a766f; margin-left:6px; font-size:11px; }
+    .history-item-wrap { display:inline-flex; align-items:center; gap:6px; max-width:100%; border:1px solid #d8d1c6; background:#fff; border-radius:999px; padding:4px 8px 4px 10px; transition:background-color .15s ease,border-color .15s ease; }
+    .history-item-wrap:hover { border-color:#9fcfc2; background:#f6fbf9; }
+    .history-item { border:none; background:transparent; color:#444; padding:2px 0; font-size:12px; cursor:pointer; font-family:inherit; min-width:0; max-width:100%; display:inline-flex; align-items:center; gap:6px; }
+    .history-item:hover { color:#1f5f53; }
+    .history-item .hid { color:#7a766f; font-size:11px; flex:0 0 auto; }
+    .history-label { min-width:0; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:inline-block; vertical-align:bottom; }
+    .history-menu-wrap { position:relative; display:inline-flex; flex:0 0 auto; }
+    .history-menu-btn { border:none; background:transparent; color:#b8b3aa; border-radius:6px; width:22px; height:22px; padding:0; font-size:14px; cursor:pointer; line-height:1; display:inline-flex; align-items:center; justify-content:center; letter-spacing:1px; }
+    .history-item-wrap:hover .history-menu-btn,
+    .history-menu-btn[aria-expanded="true"] { color:#4f8f82; background:rgba(79,143,130,0.08); }
+    .history-menu { display:none; position:absolute; right:0; top:calc(100% + 6px); min-width:116px; padding:4px; background:#fff; border:1px solid #d8d1c6; border-radius:8px; box-shadow:0 6px 18px rgba(31,42,40,0.12); z-index:30; }
+    .history-menu-wrap.open .history-menu { display:block; }
+    .history-menu-item { display:flex; align-items:center; gap:8px; width:100%; padding:7px 8px; border:none; border-radius:6px; background:transparent; color:#444; font-size:12px; font-family:inherit; text-align:left; cursor:pointer; white-space:nowrap; }
+    .history-menu-item:hover { background:#f2f7f5; color:#1f5f53; }
+    .history-menu-item.danger:hover { background:#fbeeee; color:#b54a4a; }
     .history-empty { font-size:12px; color:#8a857d; margin:0; }
 
     /* Footer note */
@@ -747,12 +925,13 @@
     }
     button.topik-tag { cursor: pointer; font-family: inherit; }
     button.topik-tag:hover { filter: brightness(0.98); border-color: #bfcfc8; }
+    /* 所有單字膠囊（含分級面板、學習清單、舊影片載入）：hover/focus 都不浮出中文對照 */
     button.topik-tag:hover .zh,
     button.topik-tag:focus .zh,
-    button.topik-tag.show-zh .zh { display: inline !important; }
+    button.topik-tag.show-zh .zh { display: none !important; }
     button.topik-tag:hover .wd,
     button.topik-tag:focus .wd,
-    button.topik-tag.show-zh .wd { opacity: 0.75; }
+    button.topik-tag.show-zh .wd { opacity: 1; }
     button.topik-tag.active-word { outline: 2px solid #7fc5ad; background: #eef8f4; }
 
     .word-detail-card {
@@ -772,6 +951,7 @@
     .wd-actions { display:flex; gap:8px; flex-wrap:wrap; }
     .btn-speak { padding:7px 10px; border-radius:6px; border:1px solid #bcd8ce; background:#fff; color:#1f6a5a; font-size:12px; cursor:pointer; font-family:inherit; }
     .btn-speak:hover { background:#edf8f4; }
+    .btn-speak-example { padding:3px 8px; font-size:11px; margin-left:8px; font-weight:500; }
     .wd-example { margin-top:10px; padding-top:10px; border-top:1px dashed #d7e4de; }
     .wd-label { font-size:11px; font-weight:700; color:#6b6760; margin-bottom:6px; }
     .wd-ex-ko { font-size:14px; color:#1f2a28; line-height:1.7; margin:0; }
@@ -785,6 +965,12 @@
     .topik-tag.lv-b2 .lv { background: #3a7fbd; }
     .topik-tag.lv-c1 .lv { background: #8a5fb8; }
     .topik-tag.lv-c2 .lv { background: #c46a2b; }
+
+    .topik-tag.lv-jlpt-n5 .lv { background: #3b9b7a; }
+    .topik-tag.lv-jlpt-n4 .lv { background: #4a8f6a; }
+    .topik-tag.lv-jlpt-n3 .lv { background: #3a7fbd; }
+    .topik-tag.lv-jlpt-n2 .lv { background: #8a5fb8; }
+    .topik-tag.lv-jlpt-n1 .lv { background: #c46a2b; }
     .study-topik-summary {
       margin-top: 8px;
       font-size: 11px;
@@ -865,6 +1051,7 @@
         <p class="brand-kicker">YouTube Transcript Studio</p>
         <h1>逐字稿<em>學習台</em></h1>
         <p class="tagline">抓取字幕、跟著時間軸聽讀，收錄重點句子並匯出成可複習的字卡格式。</p>
+        <a class="install-download" href="https://github.com/30504chen/-/releases/latest/download/YT-Transcript-Learning-Windows.zip" download>⬇ 下載完整安裝包（Windows）</a>
       </div>
 
       <div class="controls">
@@ -889,10 +1076,6 @@
             <span class="btn-text">抓取字幕</span>
           </button>
         </div>
-        <div class="controls-meta">
-          <span>後端 API：<code id="apiBaseLabel">http://127.0.0.1:8000</code></span>
-          <span>提示：點擊左側句子可跳轉影片時間</span>
-        </div>
         <div class="history-wrap">
           <div class="history-head">
             <p class="history-title">最近抓取紀錄（本機保存）</p>
@@ -914,11 +1097,16 @@
     <main class="workspace">
       <!-- Left: player + transcript -->
       <section class="panel transcript-panel" aria-labelledby="transcriptTitle">
-        <div class="panel-header">
+        <button id="cinemaExitBtn" class="cinema-exit" type="button">✕ 結束全螢幕</button>
+                <div class="panel-header">
           <div>
             <h2 class="panel-title" id="transcriptTitle">逐字稿 <span class="count-badge" id="transcriptCount">0 句</span></h2>
           </div>
-          <p class="panel-sub" id="transcriptSource">尚未載入</p>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button id="translateBtn" class="btn-ghost" type="button" title="把逐字稿逐句翻譯成繁體中文">補中文翻譯</button>
+            <button id="fullscreenBtn" class="btn-ghost" type="button" title="影片與卡拉OK逐字稿全螢幕對照">⛶ 全螢幕</button>
+            <p class="panel-sub" id="transcriptSource" style="margin:0;">尚未載入</p>
+          </div>
         </div>
 
         <div class="player-shell">
@@ -935,6 +1123,13 @@
         <div class="transcript-toolbar">
           <p class="transcript-hint">點擊句子跳轉播放時間；播放時會卡拉OK式逐字高亮。按右側「＋」收錄到學習清單。</p>
           <div class="transcript-meta">
+            <label class="display-mode-label" for="displayModeSelect">顯示語言</label>
+            <select id="displayModeSelect" class="display-mode-select" title="選擇逐字稿要顯示的語言">
+              <option value="source">抓取的語種</option>
+              <option value="zh">對照的中文</option>
+              <option value="both">兩個都顯示</option>
+            </select>
+            <span id="displayNotice" class="display-notice" hidden>尚無中文對照，請按「補中文翻譯」</span>
             <span class="meta-pill" id="currentTimeLabel">00:00</span>
           </div>
         </div>
@@ -964,13 +1159,27 @@
               <span class="meta-pill" id="topikCount">0 個</span>
             </div>
             <div id="topikSummary" class="topik-summary">
-              <p class="topik-empty">抓取逐字稿後，這裡會自動列出偵測到的 TOPIK 單字。</p>
+              <p class="topik-empty" id="vocabPanelHint">抓取逐字稿後，這裡會自動列出偵測到的分級單字（TOPIK / CEFR / JLPT）。</p>
             </div>
             <div id="wordDetailCard" class="word-detail-card" style="display:none;"></div>
           </div>
 
+          <div class="md-export">
+            <span class="tool-label">匯出 .md</span>
+            <select id="mdScope" class="md-select" title="選擇匯出範圍" aria-label="Markdown 匯出範圍">
+              <option value="transcript">完整逐字稿</option>
+              <option value="study">學習清單</option>
+            </select>
+            <select id="mdLangSelect" class="md-select" title="選擇匯出語言" aria-label="Markdown 匯出語言">
+              <option value="both" id="mdLangBothOpt">中英對照</option>
+              <option value="zh">中文</option>
+              <option value="source" id="mdLangSourceOpt">英文（原文）</option>
+            </select>
+            <button id="exportMdBtn" class="btn-secondary" type="button" title="下載 Markdown (.md) 檔">下載 .md</button>
+          </div>
+
           <div class="study-tools">
-            <span class="tool-label">匯出</span>
+            <span class="tool-label">複製</span>
             <button id="exportTabBtn" class="btn-secondary" type="button" title="以 Tab 分隔（適合 Anki / Excel）">複製 Tab 分隔</button>
             <button id="exportPipeBtn" class="btn-secondary" type="button" title="以 | 分隔">複製 | 分隔</button>
             <span class="tool-spacer"></span>
@@ -994,11 +1203,6 @@
         </div>
       </aside>
     </main>
-
-    <footer class="footnote">
-      <p>本機 MVP：前端單頁 + FastAPI 後端。後端預設位址 <code>http://127.0.0.1:8000</code>。<span style="color:#888;">（前端版本：word-detail-v6）</span></p>
-      <p>若播放器出現「錯誤 153」，請勿用 file:// 直接開啟；請在 frontend 資料夾執行 <code>python -m http.server 5500</code> 後開啟 <code>http://127.0.0.1:5500</code>。</p>
-    </footer>
   </div>
 
   <script>
@@ -1031,10 +1235,16 @@
       transcript: [],
       currentVideoId: "",
       activeIndex: -1,
+      lastTime: 0,
       studyItems: [],
       pollTimer: null,
       lastExportSeparator: "\t",
-      isPreviewMode: false
+      videoTitle: "",
+      videoUrl: "",
+      lang: "en",
+      isPreviewMode: false,
+      displayMode: "both",
+      cinemaActive: false
     };
 
     // =========================
@@ -1056,6 +1266,13 @@
     const exportFormatLabel = document.getElementById("exportFormatLabel");
     const currentTimeLabel = document.getElementById("currentTimeLabel");
     const playerPlaceholder = document.getElementById("playerPlaceholder");
+    const transcriptPanel = document.querySelector(".transcript-panel");
+    const fullscreenBtn = document.getElementById("fullscreenBtn");
+    const cinemaExitBtn = document.getElementById("cinemaExitBtn");
+    const DISPLAY_MODE_KEY = "yt_transcript_display_mode_v1";
+    const SOURCE_LANG_LABELS = { en: "英文", ko: "韓文", ja: "日文", zh: "中文" };
+    const displayModeSelect = document.getElementById("displayModeSelect");
+    const displayNotice = document.getElementById("displayNotice");
 
     // =========================
     // Utilities
@@ -1213,12 +1430,107 @@
       const lang = String((state && (state.lang || (state.transcriptMeta && state.transcriptMeta.lang))) || (document.getElementById('langSelect') ? document.getElementById('langSelect').value : '') || '').toLowerCase();
       if (lang.startsWith('en')) return 'CEFR';
       if (lang.startsWith('ko')) return 'TOPIK';
+      if (lang.startsWith('ja')) return 'JLPT';
       // default: detect by transcript content
       const sample = (state && state.transcript ? state.transcript.slice(0,3).map(x=>x.text||'').join(' ') : '');
+      if (/[\u3040-\u30ff\u3400-\u9fff]/.test(sample) && !/[\uac00-\ud7a3]/.test(sample)) return 'JLPT';
       if (/[A-Za-z]/.test(sample) && !/[\uac00-\ud7a3]/.test(sample)) return 'CEFR';
       return 'TOPIK';
     }
 
+
+    // =========================
+    // JLPT (Japanese) local vocab
+    // =========================
+    let JLPT_VOCAB = {};
+    const JLPT_LEVELS = ['N5','N4','N3','N2','N1'];
+
+    function jlptLevelRank(lv) {
+      const m = {N5:1,N4:2,N3:3,N2:4,N1:5};
+      return m[String(lv||'').toUpperCase()] || 99;
+    }
+    function normalizeJlptLevel(lv) {
+      const s = String(lv||'').toUpperCase().trim();
+      if (/^[1-5]$/.test(s)) return 'N' + s; // supports 5->N5 old style if needed
+      return JLPT_LEVELS.includes(s) ? s : s;
+    }
+    function lookupJlpt(word) {
+      const key = String(word||'').trim();
+      if (!key) return null;
+      const v = JLPT_VOCAB[key];
+      if (!v) return null;
+      if (Array.isArray(v)) return { level: normalizeJlptLevel(v[0]), zh: String(v[1]||''), reading: String(v[2]||''), pos: String(v[3]||''), example_ja: String(v[4]||''), example_zh: String(v[5]||'') };
+      return { level: normalizeJlptLevel(v.level), zh: String(v.zh||''), reading: String(v.reading||''), pos: String(v.pos||''), example_ja: String(v.example_ja||v.example||''), example_zh: String(v.example_zh||'') };
+    }
+    function resolveJlptWord(token) {
+      const t = String(token||'').trim();
+      if (!t) return null;
+      const cands = [t];
+      // common conjugation endings -> dictionary-ish candidates
+      const rules = [
+        [/しました$/,'す'], [/しました$/,'する'], [/できます$/,'できる'], [/ません$/,'る'], [/ません$/,'う'],
+        [/ました$/,'る'], [/ました$/,'う'], [/ました$/,'む'], [/ました$/,'ぶ'], [/ました$/,'ぬ'], [/ました$/,'く'], [/ました$/,'ぐ'], [/ました$/,'す'], [/ました$/,'つ'],
+        [/ている$/,'る'], [/ている$/,'う'], [/でいる$/,'ぐ'], [/でいる$/,'ぶ'], [/でいる$/,'む'], [/でいる$/,'ぬ'],
+        [/てた$/,'る'], [/てた$/,'う'],
+        [/ない$/,'る'], [/ない$/,'う'], [/ない$/,''],
+        [/なかった$/,'る'], [/なかった$/,'う'], [/なかった$/,''],
+        [/ます$/,'る'], [/ます$/,'う'], [/ます$/,'む'], [/ます$/,'く'], [/ます$/,'ぐ'], [/ます$/,'す'], [/ます$/,'つ'], [/ます$/,'ぶ'], [/ます$/,'ぬ'],
+        [/たい$/,'る'], [/たい$/,'う'],
+        [/れる$/,'る'], [/られる$/,'る'],
+        [/そう$/,'い'], [/かった$/,'い'], [/くて$/,'い'], [/くない$/,'い'],
+        [/って$/,'る'], [/って$/,'う'], [/んで$/,'ぶ'], [/んで$/,'む'], [/んで$/,'ぬ'], [/いて$/,'く'], [/いで$/,'ぐ'], [/して$/,'す'],
+        [/った$/,'る'], [/った$/,'う'], [/んだ$/,'ぶ'], [/んだ$/,'む'], [/んだ$/,'ぬ'], [/いた$/,'く'], [/いだ$/,'ぐ'], [/した$/,'す'],
+        [/て$/,'る'], [/て$/,'う'], [/で$/,'ぐ'], [/で$/,'ぶ'], [/で$/,'む'], [/た$/,'る'], [/た$/,'う'], [/だ$/,'ぐ'],
+        [/ちゃう$/,'る'], [/ちゃった$/,'る'], [/じゃう$/,'ぐ'],
+        [/さ$/,'い'], [/み$/,'い'], [/け$/,'い'],
+        [/く$/,'い'],
+      ];
+      for (const [re, rep] of rules) {
+        if (re.test(t)) {
+          const cand = t.replace(re, rep);
+          if (cand && cand !== t) cands.push(cand);
+        }
+      }
+      // also try stripping trailing kana for kanji compounds (e.g. 食べる already key; 話しました handled)
+      for (const c of cands) { if (lookupJlpt(c)) return c; }
+      // fallback: progressively trim trailing hiragana
+      let base = t;
+      while (base.length > 1 && /[\u3040-\u309f]$/.test(base)) {
+        base = base.slice(0, -1);
+        if (lookupJlpt(base)) return base;
+        if (lookupJlpt(base + 'る')) return base + 'る';
+        if (lookupJlpt(base + 'う')) return base + 'う';
+        if (lookupJlpt(base + 'く')) return base + 'く';
+        if (lookupJlpt(base + 'す')) return base + 'す';
+        if (lookupJlpt(base + 'む')) return base + 'む';
+        if (lookupJlpt(base + 'つ')) return base + 'つ';
+      }
+      return null;
+    }
+    async function loadJlptVocab() {
+      try {
+        const resp = await fetch('./jlpt_vocab.json', { cache: 'no-store' });
+        if (!resp.ok) return;
+        const data = await resp.json();
+        if (!data || typeof data !== 'object') return;
+        const out = {};
+        const add = (word, meta) => {
+          const w = String(word || '').trim();
+          if (!w) return;
+          out[w] = meta;
+        };
+        for (const [k, v] of Object.entries(data)) {
+          if (Array.isArray(v)) add(k, { level: normalizeJlptLevel(v[0]), zh: v[1]||'', reading: v[2]||'', pos: v[3]||'', example_ja: v[4]||'', example_zh: v[5]||'' });
+          else if (v && typeof v === 'object') add(k, { level: normalizeJlptLevel(v.level), zh: v.zh||v.meaning||'', reading: v.reading||'', pos: v.pos||'', example_ja: v.example_ja||v.example||'', example_zh: v.example_zh||'' });
+        }
+        if (Object.keys(out).length) {
+          JLPT_VOCAB = out;
+          console.log('[JLPT] loaded jlpt_vocab.json:', Object.keys(out).length);
+        }
+      } catch (e) {
+        console.warn('[JLPT] jlpt_vocab.json not loaded');
+      }
+    }
     function cefrLevelRank(lv) {
       const m = {B1:1,B2:2,C1:3,C2:4};
       return m[String(lv||'').toUpperCase()] || 99;
@@ -1313,31 +1625,64 @@
       if (!text) return [];
       const mode = getLangMode();
       const isCefr = mode === 'CEFR';
+      const isJlpt = mode === 'JLPT';
       const tokens = isCefr
         ? (String(text).match(/[A-Za-z][A-Za-z'-]*/g) || []).map(t => t.toLowerCase())
-        : (String(text).match(/[\uac00-\ud7a3]+/g) || []);
+        : isJlpt
+          ? (String(text).match(/[\u3040-\u30ff\u3400-\u9fff\u3005\u30fc々]+/g) || [])
+          : (String(text).match(/[\uac00-\ud7a3]+/g) || []);
       const seen = new Set();
       const found = [];
-      for (const tok of tokens) {
-        const matched = isCefr ? resolveCefrWord(tok) : resolveTopikWord(tok);
-        if (!matched || seen.has(matched)) continue;
-        const info = isCefr ? lookupCefr(matched) : lookupTopik(matched);
-        if (!info) continue;
-        if (isCefr && !isAllowedCefrLevel(info.level)) continue; // only B1-B2-C1-C2
+      const pushWord = (matched) => {
+        if (!matched || seen.has(matched)) return;
+        const info = isCefr ? lookupCefr(matched) : isJlpt ? lookupJlpt(matched) : lookupTopik(matched);
+        if (!info) return;
+        if (isCefr && !isAllowedCefrLevel(info.level)) return;
         seen.add(matched);
         found.push({
           word: matched,
           level: info.level,
           zh: info.zh||'',
           pos: info.pos||'',
+          reading: info.reading||'',
           example_ko: info.example_ko||'',
           example_en: info.example_en||'',
+          example_ja: info.example_ja||'',
           example_zh: info.example_zh||'',
           scheme: mode
         });
+      };
+
+      for (const tok of tokens) {
+        const matched = isCefr ? resolveCefrWord(tok) : isJlpt ? resolveJlptWord(tok) : resolveTopikWord(tok);
+        pushWord(matched);
+        // JLPT: also find vocab keys contained inside long token chunks
+        if (isJlpt && !matched && tok.length >= 2) {
+          for (const key of Object.keys(JLPT_VOCAB)) {
+            if (key.length < 2) continue;
+            if (tok.includes(key)) pushWord(key);
+          }
+        } else if (isJlpt && matched) {
+          // also catch other vocab words inside the same chunk
+          for (const key of Object.keys(JLPT_VOCAB)) {
+            if (seen.has(key) || key.length < 2) continue;
+            if (tok.includes(key)) pushWord(key);
+          }
+        }
       }
+
+      // JLPT fallback: scan full text against vocab keys (handles cases tokenization misses)
+      if (isJlpt && found.length < 200) {
+        const full = String(text);
+        for (const key of Object.keys(JLPT_VOCAB)) {
+          if (seen.has(key) || key.length < 2) continue;
+          if (full.includes(key)) pushWord(key);
+        }
+      }
+
       found.sort((a,b) => {
         if (isCefr) return (cefrLevelRank(a.level) - cefrLevelRank(b.level)) || a.word.localeCompare(b.word);
+        if (isJlpt) return (jlptLevelRank(a.level) - jlptLevelRank(b.level)) || a.word.localeCompare(b.word, 'ja');
         return (Number(a.level)-Number(b.level)) || a.word.localeCompare(b.word);
       });
       return found;
@@ -1347,9 +1692,11 @@
       if (!words || !words.length) return '';
       return '<div class="topik-tags">' + words.map(w => {
         const scheme = String(w.scheme || getLangMode() || 'TOPIK').toUpperCase();
-        const lv = (scheme === 'CEFR') ? String(w.level || '').toUpperCase() : (Number(w.level) || 0);
-        const lvLabel = (scheme === 'CEFR') ? ('CEFR ' + lv) : ('TOPIK ' + lv);
-        const lvClass = (scheme === 'CEFR') ? ('lv-' + String(lv).toLowerCase()) : ('lv-' + lv);
+        const isCefr = scheme === 'CEFR';
+        const isJlpt = scheme === 'JLPT';
+        const lv = isCefr ? String(w.level || '').toUpperCase() : isJlpt ? String(w.level || '').toUpperCase() : (Number(w.level) || 0);
+        const lvLabel = isCefr ? ('CEFR ' + lv) : isJlpt ? ('JLPT ' + lv) : ('TOPIK ' + lv);
+        const lvClass = isCefr ? ('lv-' + String(lv).toLowerCase()) : isJlpt ? ('lv-jlpt-' + String(lv).toLowerCase()) : ('lv-' + lv);
         const zh = String(w.zh || '').trim();
         return '<button type="button" class="topik-tag ' + escapeHtml(lvClass) + '" data-word="' + escapeHtml(w.word) + '" data-zh="' + escapeHtml(zh) + '" data-level="' + escapeHtml(String(lv)) + '" data-scheme="' + escapeHtml(scheme) + '" title="點擊查看詳情">' +
           '<span class="lv">' + escapeHtml(lvLabel) + '</span>' +
@@ -1358,275 +1705,279 @@
         '</button>';
       }).join('') + '</div>';
     }
+    // =========================
+    // YouTube player + transcript rendering
+    // =========================
+    let _ytApiLoading = false;
+    let _ytApiReady = false;
+    let _pendingSeek = null;
 
-    // =========================
-    // YouTube IFrame API
-    // =========================
     function loadYouTubeAPI() {
-      if (window.YT && window.YT.Player) {
-        return;
+      if (window.YT && window.YT.Player) { _ytApiReady = true; return; }
+      if (_ytApiLoading) return;
+      _ytApiLoading = true;
+      window.onYouTubeIframeAPIReady = function () {
+        _ytApiReady = true;
+        if (state.pendingVideoId) createOrLoadPlayer(state.pendingVideoId);
+      };
+      try {
+        const tag = document.createElement('script');
+        tag.src = 'https://www.youtube.com/iframe_api';
+        tag.onerror = function () {
+          _ytApiLoading = false;
+          console.warn('[player] YouTube IFrame API 無法載入；字幕與翻譯功能仍可使用。');
+        };
+        document.head.appendChild(tag);
+      } catch (e) {
+        _ytApiLoading = false;
+        console.warn('[player] 無法初始化 YouTube IFrame API：', e);
       }
-      const tag = document.createElement("script");
-      tag.src = "https://www.youtube.com/iframe_api";
-      document.head.appendChild(tag);
     }
 
-    window.onYouTubeIframeAPIReady = function () {
-      state.playerReady = true;
-      if (state.pendingVideoId) {
-        createOrLoadPlayer(state.pendingVideoId);
-        state.pendingVideoId = null;
-      }
-    };
+    function _stopPlayerPolling() {
+      if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
+    }
+
+    function _startPlayerPolling() {
+      if (state.pollTimer) return;
+      state.pollTimer = setInterval(function () {
+        let t = 0;
+        try { t = state.player && state.player.getCurrentTime ? state.player.getCurrentTime() : 0; } catch (e) { return; }
+        currentTimeLabel.textContent = formatTime(t);
+        state.lastTime = t;
+        let active = -1;
+        for (let i = 0; i < state.transcript.length; i++) {
+          const it = state.transcript[i];
+          const end = (Number(it.start) || 0) + Math.max(Number(it.duration) || 0, 0.5);
+          if (t >= (Number(it.start) || 0) && t < end) { active = i; break; }
+        }
+        if (active !== state.activeIndex) updateActiveRow(active);
+        updateWordHighlight(active, t);
+      }, 200);
+    }
 
     function createOrLoadPlayer(videoId) {
-      if (!videoId) return;
-      state.currentVideoId = videoId;
-
-      // YouTube IFrame API 在 file:// 下常出現 Error 153（播放器設定錯誤）
-      if (window.location.protocol === "file:") {
-        showStatus(
-          "偵測到你正在用 file:// 直接開啟頁面，YouTube 播放器可能會出現錯誤 153。請改用本機靜態伺服器開啟前端（見下方指令），再重新載入。",
-          "warn"
-        );
-      }
-
-      if (!state.playerReady || !(window.YT && window.YT.Player)) {
-        state.pendingVideoId = videoId;
-        loadYouTubeAPI();
-        return;
-      }
-
-      if (state.player && typeof state.player.loadVideoById === "function") {
-        try {
-          state.player.loadVideoById({ videoId: videoId, startSeconds: 0 });
-          playerPlaceholder.style.display = "none";
-          return;
-        } catch (e) {
-          // fall through to recreate
-        }
-      }
-
-      // Rebuild player container (YT.Player replaces the element with an iframe)
-      const playerEl = document.getElementById("player");
-      if (!playerEl) {
-        const wrap = document.querySelector(".player-aspect");
-        const div = document.createElement("div");
-        div.id = "player";
-        wrap.appendChild(div);
-      } else if (playerEl.tagName && playerEl.tagName.toLowerCase() === "iframe") {
-        // already replaced by iframe but state.player missing/broken; recreate container
-        const wrap = document.querySelector(".player-aspect");
-        playerEl.remove();
-        const div = document.createElement("div");
-        div.id = "player";
-        wrap.appendChild(div);
-      }
-
-      playerPlaceholder.style.display = "none";
-      const playerVars = {
-        rel: 0,
-        modestbranding: 1,
-        playsinline: 1,
-        enablejsapi: 1
-      };
-      if (window.location.origin && window.location.origin !== "null" && /^https?:$/.test(window.location.protocol)) {
-        playerVars.origin = window.location.origin;
-      }
-
+      const vid = String(videoId || '').trim();
+      if (!vid) return;
+      state.pendingVideoId = vid;
+      if (playerPlaceholder) playerPlaceholder.style.display = 'none';
+      if (!_ytApiReady || !window.YT || !window.YT.Player) { loadYouTubeAPI(); return; }
       try {
-        state.player = new YT.Player("player", {
-          videoId: videoId,
-          playerVars: playerVars,
-          events: {
-            onReady: function () {
-              playerPlaceholder.style.display = "none";
-              startSyncLoop();
-            },
-            onStateChange: function (e) {
-              if (e && e.data === 1) startSyncLoop();
-            },
-            onError: function (e) {
-              const code = e && e.data;
-              console.warn("YouTube player error:", code);
-              if (window.location.protocol === "file:") {
-                showStatus(
-                  "YouTube 播放器錯誤（代碼 " + code + "）。這通常是因為用 file:// 直接開啟造成。請改用本機靜態伺服器開啟：http://127.0.0.1:5500（指令見下方）。字幕清單與收錄功能仍可使用。",
-                  "error"
-                );
-              } else {
-                showStatus("YouTube 播放器發生錯誤（代碼 " + code + "）。請確認影片可播放，或稍後再試。", "error");
-              }
+        if (!state.player) {
+          state.player = new window.YT.Player('player', {
+            videoId: vid,
+            playerVars: { playsinline: 1, rel: 0, modestbranding: 1, fs: 0 },
+            events: {
+              onReady: function (e) {
+                state.playerReady = true;
+                if (_pendingSeek !== null) { try { e.target.seekTo(_pendingSeek, true); } catch (err) {} _pendingSeek = null; }
+                _startPlayerPolling();
+              },
+              onStateChange: function () {
+                // Keep polling during play/pause/buffering/seek so karaoke highlight stays in sync.
+                if (state.playerReady) _startPlayerPolling();
+              },
+              onError: function () { _stopPlayerPolling(); }
             }
-          }
-        });
-      } catch (err) {
-        console.error("YT.Player init failed:", err);
-        showStatus("播放器初始化失敗。請改用本機靜態伺服器開啟前端（http://127.0.0.1:5500）。", "error");
+          });
+        } else {
+          let cur = '';
+          try { cur = (state.player.getVideoData && state.player.getVideoData().video_id) || ''; } catch (e) {}
+          if (cur !== vid) state.player.loadVideoById(vid);
+        }
+      } catch (e) {
+        console.warn('[player] 建立播放器失敗（不影響字幕抓取）：', e);
       }
     }
 
     function seekTo(seconds) {
-      const sec = Math.max(0, Number(seconds) || 0);
-      if (state.player && typeof state.player.seekTo === "function") {
-        try {
-          state.player.seekTo(sec, true);
-          if (typeof state.player.playVideo === "function") {
-            state.player.playVideo();
-          }
-        } catch (e) {
-          console.warn("seekTo failed:", e);
+      const s = Math.max(0, Number(seconds) || 0);
+      if (state.player && state.playerReady && typeof state.player.seekTo === 'function') {
+        try { state.player.seekTo(s, true); return; } catch (e) {}
+      }
+      _pendingSeek = s;
+    }
+
+    function findActiveIndexByTime(t) {
+      const time = Number(t) || 0;
+      for (let i = 0; i < state.transcript.length; i++) {
+        const it = state.transcript[i];
+        const start = Number(it.start) || 0;
+        const end = start + Math.max(Number(it.duration) || 0, 0.5);
+        if (time >= start && time < end) return i;
+      }
+      return -1;
+    }
+
+    function syncHighlightToTime(time) {
+      const t = Math.max(0, Number(time) || 0);
+      state.lastTime = t;
+      currentTimeLabel.textContent = formatTime(t);
+      const active = findActiveIndexByTime(t);
+      if (active !== state.activeIndex) updateActiveRow(active);
+      updateWordHighlight(active, t);
+    }
+
+    function updateActiveRow(idx) {
+      state.activeIndex = idx;
+      transcriptList.querySelectorAll('.t-item').forEach(function (el, i) {
+        el.classList.toggle('active', i === idx);
+      });
+      if (idx >= 0) {
+        const row = transcriptList.querySelector('.t-item[data-index="' + idx + '"]');
+        if (row && typeof row.scrollIntoView === 'function') {
+          try { row.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
         }
       }
     }
 
-    function getCurrentTimeSafe() {
-      if (state.player && typeof state.player.getCurrentTime === "function") {
-        try { return Number(state.player.getCurrentTime()) || 0; } catch (e) { return 0; }
+    function updateWordHighlight(idx, time) {
+      // idx 為相容參數；實際以時間決定唯一 active 句，避免重疊時間造成兩個 current。
+      const t = Number(time);
+      if (!Number.isFinite(t)) return;
+      const rows = transcriptList.querySelectorAll('.t-item');
+      let active = -1;
+      for (let i = 0; i < state.transcript.length; i++) {
+        const it = state.transcript[i] || {};
+        const start = Number(it.start) || 0;
+        const dur = Math.max(Number(it.duration) || 0, 0.5);
+        if (t >= start && t < start + dur) { active = i; break; }
       }
-      return 0;
-    }
+      rows.forEach(function (row, i) {
+        const words = row.querySelectorAll('.t-text .word');
+        if (!words.length) return;
+        const it = state.transcript[i] || {};
+        const start = Number(it.start) || 0;
+        const dur = Math.max(Number(it.duration) || 0, 0.5);
+        const end = start + dur;
 
-    // =========================
-    // Transcript rendering
-    // =========================
-    function tokenizeText(text) {
-      // Split into space-delimited tokens but keep punctuation attached for display.
-      const raw = String(text || "").trim();
-      if (!raw) return [];
-      return raw.split(/\s+/).filter(Boolean);
-    }
-
-    function cleanWordToken(tok) {
-      return String(tok || "").replace(/[^\uAC00-\uD7A3A-Za-z0-9\u3131-\u318E]/g, "");
-    }
-
-    function renderKaraokeText(text, activeWordIndex, isActiveRow) {
-      const tokens = tokenizeText(text);
-      if (!tokens.length) return escapeHtml(text);
-      return tokens.map((tok, i) => {
-        let cls = "word";
-        if (isActiveRow) {
-          if (i < activeWordIndex) cls += " spoken";
-          else if (i === activeWordIndex) cls += " current";
-          else cls += " upcoming";
+        if (active === -1) {
+          const ended = t >= end;
+          words.forEach(function (w) {
+            w.classList.toggle('spoken', ended);
+            w.classList.toggle('current', false);
+            w.classList.toggle('upcoming', !ended);
+          });
+          return;
         }
-        const clean = cleanWordToken(tok);
-        const dataWord = clean ? (' data-word="' + escapeHtml(clean) + '" title="點擊查看單字詳情"') : '';
-        return '<span class="' + cls + '" data-wi="' + i + '"' + dataWord + '>' + escapeHtml(tok) + '</span>' + (i < tokens.length - 1 ? ' ' : '');
-      }).join("");
-    }
 
-    function renderTranscript() {
-      const items = state.transcript;
-      transcriptCount.textContent = items.length + " 句";
-
-      if (!items.length) {
-        transcriptList.innerHTML = '<li class="empty-state"><div class="empty-icon">☷</div><p>沒有可顯示的逐字稿</p><p class="empty-sub">請確認影片是否有字幕，或嘗試切換語言。</p></li>';
-        return;
-      }
-
-      const studyKeys = new Set(state.studyItems.map(it => studyKey(it.videoId, it.start, it.text)));
-      transcriptList.innerHTML = items.map((item, idx) => {
-        const key = studyKey(state.currentVideoId, item.start, item.text);
-        const added = studyKeys.has(key);
-        const time = formatTime(item.start);
-        const translation = (item.translation || "").trim();
-        return (
-          '<li class="t-item' + (idx === state.activeIndex ? ' active' : '') + (added ? ' added' : '') + '" data-index="' + idx + '" data-start="' + item.start + '">' +
-            '<div class="t-time" title="跳轉到 ' + escapeHtml(time) + '">' + escapeHtml(time) + '</div>' +
-            '<div class="t-body">' +
-              '<p class="t-text" data-text-index="' + idx + '">' + renderKaraokeText(item.text, -1, false) + '</p>' +
-              (translation ? '<p class="t-translation">' + escapeHtml(translation) + '</p>' : '') +
-            '</div>' +
-            '<div class="t-actions">' +
-              '<button class="btn-add' + (added ? ' added' : '') + '" data-add-index="' + idx + '" aria-label="收錄此句" title="' + (added ? '已收錄（可再點擊取消）' : '收錄到學習清單') + '">' + (added ? '✓' : '+') + '</button>' +
-            '</div>' +
-          '</li>'
-        );
-      }).join("");
-    }
-
-    function updateActiveRow(index) {
-      if (index === state.activeIndex) return;
-      // clear previous row word classes
-      const prev = transcriptList.querySelector('.t-item.active');
-      if (prev) {
-        prev.classList.remove('active');
-        const prevIdx = Number(prev.getAttribute('data-index'));
-        const prevTextEl = prev.querySelector('.t-text');
-        if (prevTextEl && state.transcript[prevIdx]) {
-          prevTextEl.innerHTML = renderKaraokeText(state.transcript[prevIdx].text, -1, false);
+        if (i !== active) {
+          const beforeActive = i < active;
+          words.forEach(function (w) {
+            w.classList.toggle('spoken', beforeActive);
+            w.classList.toggle('current', false);
+            w.classList.toggle('upcoming', !beforeActive);
+          });
+          return;
         }
-      }
-      state.activeIndex = index;
-      if (index < 0) return;
-      const next = transcriptList.querySelector('.t-item[data-index="' + index + '"]');
-      if (next) {
-        next.classList.add('active');
-        const listRect = transcriptList.getBoundingClientRect();
-        const rowRect = next.getBoundingClientRect();
-        const above = rowRect.top < listRect.top + 40;
-        const below = rowRect.bottom > listRect.bottom - 40;
-        if (above || below) {
-          next.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-        }
-      }
-    }
 
-    function updateKaraokeWords(index, currentTime) {
-      if (index < 0) return;
-      const item = state.transcript[index];
-      if (!item) return;
-      const row = transcriptList.querySelector('.t-item[data-index="' + index + '"]');
-      if (!row) return;
-      const textEl = row.querySelector('.t-text');
-      if (!textEl) return;
-      const tokens = tokenizeText(item.text);
-      if (!tokens.length) return;
-
-      const duration = Math.max(Number(item.duration) || 0, 0.6);
-      const elapsed = Math.max(0, Math.min(duration, currentTime - Number(item.start || 0)));
-      const progress = Math.max(0, Math.min(0.999, elapsed / duration));
-      const activeWordIndex = Math.min(tokens.length - 1, Math.floor(progress * tokens.length));
-
-      // Update only when changed
-      const prev = Number(textEl.getAttribute('data-active-word'));
-      if (prev === activeWordIndex) return;
-      textEl.setAttribute('data-active-word', String(activeWordIndex));
-
-      const spans = textEl.querySelectorAll('.word');
-      spans.forEach((span, i) => {
-        span.classList.toggle('spoken', i < activeWordIndex);
-        span.classList.toggle('current', i === activeWordIndex);
-        span.classList.toggle('upcoming', i > activeWordIndex);
+        const progress = Math.min(1, Math.max(0, (t - start) / dur));
+        const cur = Math.min(words.length - 1, Math.floor(progress * words.length));
+        words.forEach(function (w, j) {
+          w.classList.toggle('spoken', j < cur);
+          w.classList.toggle('current', j === cur);
+          w.classList.toggle('upcoming', j > cur);
+        });
       });
     }
 
-    function syncHighlight() {
-      const items = state.transcript;
-      if (!items.length) return;
-      const t = getCurrentTimeSafe();
-      currentTimeLabel.textContent = formatTime(t);
+    function _tokenizeForWords(text, mode) {
+      const src = String(text || '');
+      if (mode === 'CEFR') return src.match(/[A-Za-z][A-Za-z'-]*|\s+|[^\sA-Za-z]+/g) || [];
+      if (mode === 'JLPT') return src.match(/[\u3040-\u30ff\u3400-\u9fff\u3005\u30fc々]+|[^\u3040-\u30ff\u3400-\u9fff\u3005\u30fc々]+/g) || [];
+      return src.match(/[\uac00-\ud7a3]+|\s+|[^\uac00-\ud7a3\s]+/g) || [];
+    }
 
-      let idx = -1;
-      for (let i = 0; i < items.length; i++) {
-        if (t >= items[i].start) idx = i;
-        else break;
+    function _renderWordsHtml(text, mode) {
+      return _tokenizeForWords(text, mode).map(function (tok) {
+        const isWord = mode === 'CEFR' ? /^[A-Za-z][A-Za-z'-]*$/.test(tok)
+          : mode === 'JLPT' ? /^[\u3040-\u30ff\u3400-\u9fff\u3005\u30fc々]+$/.test(tok)
+          : /^[\uac00-\ud7a3]+$/.test(tok);
+        return isWord
+          ? '<span class="word" data-word="' + escapeHtml(tok) + '">' + escapeHtml(tok) + '</span>'
+          : escapeHtml(tok);
+      }).join('');
+    }
+
+    function applyDisplayMode(save) {
+      const mode = state.displayMode === 'source' || state.displayMode === 'zh' ? state.displayMode : 'both';
+      state.displayMode = mode;
+      const langName = SOURCE_LANG_LABELS[String(state.lang || '').toLowerCase()] || '原文';
+      if (displayModeSelect) {
+        const labels = { source: langName, zh: '中文', both: langName === '中文' ? '中文（對照）' : '中文+' + langName };
+        Object.keys(labels).forEach(function (value) {
+          const opt = displayModeSelect.querySelector('option[value="' + value + '"]');
+          if (opt) opt.textContent = labels[value];
+        });
+        if (displayModeSelect.value !== mode) displayModeSelect.value = mode;
       }
-      // if current time is beyond item end, keep highlight on that item (karaoke will clamp)
-      updateActiveRow(idx);
-      if (idx >= 0) updateKaraokeWords(idx, t);
+      if (transcriptList) transcriptList.setAttribute('data-display-mode', mode);
+      if (displayNotice) {
+        const hasZh = state.transcript.some(function (it) { return String(it.translation || '').trim(); });
+        displayNotice.hidden = !(mode === 'zh' && state.transcript.length > 0 && !hasZh);
+      }
+      if (save) {
+        try { localStorage.setItem(DISPLAY_MODE_KEY, mode); } catch (e) {}
+      }
     }
 
-    function startSyncLoop() {
-      if (state.pollTimer) return;
-      state.pollTimer = setInterval(syncHighlight, 350);
+    function renderTranscript() {
+      transcriptCount.textContent = state.transcript.length + ' 句';
+      if (!state.transcript.length) {
+        transcriptList.innerHTML = '<li class="empty-state"><div class="empty-icon">☷</div><p>還沒有逐字稿</p><p class="empty-sub">貼上 YouTube 網址並按「抓取字幕」，或先載入預覽資料測試介面。</p></li>';
+        applyDisplayMode(false);
+        updateWordHighlight(state.activeIndex, state.lastTime);
+        return;
+      }
+      const mode = getLangMode();
+      const studyKeys = new Set(state.studyItems.map(function (it) {
+        return studyKey(it.videoId, it.start, it.text);
+      }));
+      transcriptList.innerHTML = state.transcript.map(function (it, i) {
+        const added = studyKeys.has(studyKey(state.currentVideoId, it.start, it.text));
+        const active = i === state.activeIndex ? ' active' : '';
+        const addedCls = added ? ' added' : '';
+        const translation = String(it.translation || '').trim();
+        return '<li class="t-item' + active + addedCls + '" data-index="' + i + '" data-start="' + Number(it.start || 0) + '">' +
+          '<span class="t-time">' + escapeHtml(formatTime(it.start)) + '</span>' +
+          '<div><p class="t-text">' + _renderWordsHtml(it.text, mode) + '</p>' +
+          (translation ? '<p class="t-translation">' + escapeHtml(translation) + '</p>' : '') +
+          '</div>' +
+          '<div class="t-actions"><button type="button" class="btn-add" data-add-index="' + i + '" title="' + (added ? '從學習清單移除' : '加入學習清單') + '">' + (added ? '✓' : '+') + '</button></div>' +
+        '</li>';
+      }).join('');
+      applyDisplayMode(false);
+      updateWordHighlight(state.activeIndex, state.lastTime);
     }
 
-    // =========================
-    // Study list
-    // =========================
+    function openCinemaMode() {
+      if (state.cinemaActive || !transcriptPanel) return;
+      state.cinemaActive = true;
+      document.body.style.overflow = 'hidden';
+      try {
+        const p = transcriptPanel.requestFullscreen();
+        if (p && typeof p.catch === 'function') p.catch(cleanupCinemaMode);
+      } catch (e) { cleanupCinemaMode(); }
+    }
+
+    function cleanupCinemaMode() {
+      if (!state.cinemaActive) return;
+      state.cinemaActive = false;
+      document.body.style.overflow = '';
+    }
+
+    function closeCinemaMode() {
+      if (!state.cinemaActive) return;
+      if (document.fullscreenElement === transcriptPanel && document.exitFullscreen) {
+        try {
+          const p = document.exitFullscreen();
+          if (p && typeof p.then === 'function') p.then(cleanupCinemaMode, cleanupCinemaMode);
+        } catch (e) { cleanupCinemaMode(); }
+      } else {
+        cleanupCinemaMode();
+      }
+    }
+
     function addToStudy(index) {
       const item = state.transcript[index];
       if (!item) return;
@@ -1674,31 +2025,37 @@
       const words = analyzeTopik(allText);
       const mode = getLangMode();
       const isCefr = mode === 'CEFR';
+      const isJlpt = mode === 'JLPT';
       countEl.textContent = words.length + ' 個';
-      if (titleEl) titleEl.textContent = isCefr ? 'CEFR 單字分級（B1–C2）' : 'TOPIK 單字分級（1～6）';
-      if (hintEl) hintEl.textContent = isCefr ? '逐字稿中出現的英文詞彙（自動分級 B1～C2）' : '逐字稿中出現的 TOPIK 詞彙（自動分級 1～6）';
+      if (titleEl) titleEl.textContent = isCefr ? 'CEFR 單字分級（B1–C2）' : isJlpt ? 'JLPT 單字分級（N5～N1）' : 'TOPIK 單字分級（1～6）';
+      if (hintEl) hintEl.textContent = isCefr
+        ? '逐字稿中出現的英文詞彙（自動分級 B1～C2）'
+        : isJlpt
+          ? '逐字稿中出現的日文詞彙（自動分級 N5～N1，點單字看詳情）'
+          : '逐字稿中出現的 TOPIK 詞彙（自動分級 1～6）';
       if (!words.length) {
         el.innerHTML = '<p class="topik-empty">' + (isCefr
           ? '未在目前逐字稿中偵測到 B1-B2-C1-C2 CEFR 詞彙（可再擴充 CEFR_VOCAB）。'
-          : '未在目前逐字稿中偵測到 TOPIK 詞表單字（可擴充 backend/topik_vocab.json）。') + '</p>';
+          : isJlpt
+            ? '未在目前逐字稿中偵測到 JLPT 詞彙（可擴充 frontend/jlpt_vocab.json）。'
+            : '未在目前逐字稿中偵測到 TOPIK 詞表單字（可擴充 backend/topik_vocab.json）。') + '</p>';
         return;
       }
       const groups = {};
       for (const w of words) {
-        const lv = isCefr ? String(w.level || '').toUpperCase() : (Number(w.level) || 0);
+        const lv = isCefr ? String(w.level || '').toUpperCase() : isJlpt ? String(w.level || '').toUpperCase() : (Number(w.level) || 0);
         const key = String(lv);
         groups[key] = groups[key] || [];
         groups[key].push(w);
       }
-      const levels = Object.keys(groups).sort((a,b)=> isCefr ? (cefrLevelRank(a)-cefrLevelRank(b)) : (Number(a)-Number(b)));
+      const levels = Object.keys(groups).sort((a,b)=> isCefr ? (cefrLevelRank(a)-cefrLevelRank(b)) : isJlpt ? (jlptLevelRank(a)-jlptLevelRank(b)) : (Number(a)-Number(b)));
       el.innerHTML = '<div class="topik-groups">' + levels.map(lv => {
         const tags = renderTopikTags(groups[lv]);
-        const label = isCefr ? ('CEFR ' + lv) : ('TOPIK ' + lv);
+        const label = isCefr ? ('CEFR ' + lv) : isJlpt ? ('JLPT ' + lv) : ('TOPIK ' + lv);
         return '<div class="topik-group"><div class="topik-group-label">' + escapeHtml(label) + '</div><div style="display:flex;flex-wrap:wrap;gap:6px;flex:1;">' + tags + '</div></div>';
       }).join('') + '</div>';
       bindTopikTagClicks();
     }
-
     function renderStudyList() {
       studyCount.textContent = state.studyItems.length + " 句";
       if (!state.studyItems.length) {
@@ -1767,6 +2124,126 @@
     }
 
     // =========================
+    // Markdown (.md) export
+    // =========================
+    function isKoreanLang() {
+      return String(state.lang || '').toLowerCase().startsWith('ko');
+    }
+
+    function isJapaneseLang() {
+      return String(state.lang || '').toLowerCase().startsWith('ja');
+    }
+
+    function getMdLangText(mode) {
+      if (mode === 'zh') return '中文';
+      if (mode === 'source') return isKoreanLang() ? '韓文（原文）' : '英文（原文）';
+      return isKoreanLang() ? '中韓對照' : '中英對照';
+    }
+
+    function updateMdLanguageOptions() {
+      const bothOpt = document.getElementById('mdLangBothOpt');
+      const srcOpt = document.getElementById('mdLangSourceOpt');
+      if (bothOpt) bothOpt.textContent = isKoreanLang() ? '中韓對照' : '中英對照';
+      if (srcOpt) srcOpt.textContent = isKoreanLang() ? '韓文（原文）' : '英文（原文）';
+    }
+
+    function mdClean(s) {
+      return String(s || '').replace(/\r?\n+/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
+    function getExportTitle() {
+      const list = loadHistory();
+      const key = state.currentVideoId + '|' + (state.lang || '');
+      const hit = list.find(x => (x.videoId + '|' + x.lang) === key);
+      const title = (hit && hit.title) || state.videoTitle || (state.currentVideoId ? ('YouTube ' + state.currentVideoId) : '逐字稿');
+      return mdClean(title) || '逐字稿';
+    }
+
+    function buildMarkdown(langMode, scope) {
+      const isStudy = scope === 'study';
+      const items = isStudy
+        ? state.studyItems.map(it => ({ start: it.start, text: it.text, translation: it.translation }))
+        : state.transcript;
+      if (!items.length) {
+        return { error: isStudy ? '學習清單是空的，先收錄句子再匯出。' : '尚未載入逐字稿，請先抓取字幕。' };
+      }
+      const rows = items.map(it => ({
+        start: Number(it.start) || 0,
+        text: mdClean(it.text),
+        translation: mdClean(it.translation)
+      })).filter(x => x.text || x.translation);
+      const hasTr = rows.some(x => x.translation);
+      if ((langMode === 'zh' || langMode === 'both') && !hasTr) {
+        return { error: '目前內容沒有中文翻譯，請先按「補中文翻譯」再匯出。' };
+      }
+      const title = getExportTitle();
+      const langText = getMdLangText(langMode);
+      const out = [];
+      out.push('# ' + title);
+      out.push('');
+      if (state.videoUrl) out.push('- 影片：' + state.videoUrl);
+      out.push('- 匯出範圍：' + (isStudy ? '學習清單' : '完整逐字稿') + '（' + rows.length + ' 句）');
+      out.push('- 匯出語言：' + langText);
+      out.push('- 匯出時間：' + new Date().toLocaleString('zh-TW', { hour12: false }));
+      out.push('');
+      out.push('---');
+      out.push('');
+      let count = 0;
+      for (const row of rows) {
+        const t = formatTime(row.start);
+        if (langMode === 'source') {
+          if (!row.text) continue;
+          out.push('- `' + t + '` ' + row.text);
+          count++;
+        } else if (langMode === 'zh') {
+          if (!row.translation) continue;
+          out.push('- `' + t + '` ' + row.translation);
+          count++;
+        } else {
+          if (row.text) {
+            out.push('- `' + t + '` ' + row.text);
+            if (row.translation) out.push('  - ' + row.translation);
+          } else {
+            out.push('- `' + t + '` ' + row.translation);
+          }
+          count++;
+        }
+      }
+      if (!count) return { error: '沒有可匯出的句子（' + langText + '）。' };
+      const safeTitle = title.replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || '逐字稿';
+      const langTag = langMode === 'zh' ? '中文' : langMode === 'source' ? (isJapaneseLang() ? '日文' : isKoreanLang() ? '韓文' : '英文') : (isJapaneseLang() ? '中日' : isKoreanLang() ? '中韓' : '中英');
+      return {
+        text: out.join('\n') + '\n',
+        count: count,
+        filename: (isStudy ? '學習清單' : '逐字稿') + '-' + safeTitle + '-' + langTag + '.md'
+      };
+    }
+
+    function downloadMarkdown() {
+      const scopeEl = document.getElementById('mdScope');
+      const langEl = document.getElementById('mdLangSelect');
+      const scope = scopeEl ? scopeEl.value : 'transcript';
+      const langMode = langEl ? langEl.value : 'both';
+      const res = buildMarkdown(langMode, scope);
+      if (res.error) { showStatus(res.error, 'warn'); return; }
+      try {
+        const blob = new Blob([res.text], { type: 'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = res.filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showStatus('已匯出 ' + res.filename + '（' + res.count + ' 句）。', 'success');
+      } catch (err) {
+        console.error(err);
+        showStatus('匯出 .md 失敗：' + (err && err.message ? err.message : String(err)), 'error');
+      }
+    }
+
+    // =========================
     // Word detail / TTS
     // =========================
     function speakWord(text, langHint) {
@@ -1777,16 +2254,13 @@
         return;
       }
       window.speechSynthesis.cancel();
-      const mode = langHint || getLangMode();
-      const isEnglish = mode === 'CEFR' || String(mode).toLowerCase().startsWith('en');
-      const u = new SpeechSynthesisUtterance(t);
-      u.lang = isEnglish ? 'en-US' : 'ko-KR';
-      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-      const want = isEnglish ? 'en' : 'ko';
-      const voice = voices.find(v => (v.lang || '').toLowerCase().startsWith(want));
-      if (voice) u.voice = voice;
-      u.rate = 0.95;
-      window.speechSynthesis.speak(u);
+      const mode = String(langHint || getLangMode() || '').toUpperCase();
+      const isEn = mode === 'CEFR' || mode === 'EN';
+      const isJa = mode === 'JLPT' || mode === 'JA' || mode === 'JP';
+      const utter = new SpeechSynthesisUtterance(t);
+      utter.lang = isEn ? 'en-US' : isJa ? 'ja-JP' : 'ko-KR';
+      utter.rate = isEn ? 0.95 : 0.9;
+      window.speechSynthesis.speak(utter);
     }
     function speakKorean(text) { return speakWord(text, 'TOPIK'); }
 
@@ -1821,7 +2295,7 @@
         : source === 'online-translate' ? '線上翻譯'
         : source === 'cache' ? '快取'
         : '基本資料';
-      const levelLabel = levelText ? ((scheme === 'CEFR') ? ('CEFR ' + levelText) : ('TOPIK ' + levelText)) : '';
+      const levelLabel = levelText ? ((scheme === 'CEFR') ? ('CEFR ' + levelText) : scheme === 'JLPT' ? ('JLPT ' + levelText) : ('TOPIK ' + levelText)) : '';
       el.style.display = 'block';
       el.innerHTML =
         '<div class="wd-head">' +
@@ -1840,7 +2314,7 @@
         '</div>' +
         ((exampleKo || exampleZh) ?
           '<div class="wd-example">' +
-            '<div class="wd-label">例句</div>' +
+            '<div class="wd-label">例句' + (exampleKo ? '<button type="button" class="btn-speak btn-speak-example" data-speak="' + escapeHtml(exampleKo) + '">🔊 播放例句發音</button>' : '') + '</div>' +
             (exampleKo ? '<p class="wd-ex-ko">' + escapeHtml(exampleKo) + '</p>' : '') +
             (exampleZh ? '<p class="wd-ex-zh">' + escapeHtml(exampleZh) + '</p>' : '') +
           '</div>' : '');
@@ -1854,61 +2328,46 @@
       if (!query) return false;
       const mode = getLangMode();
       const isCefr = mode === 'CEFR';
+      const isJlpt = mode === 'JLPT';
 
-      // 1) 本機內嵌字典（先嘗試原形與去詞尾變化）
+      // 1) 先查本機詞庫（最快、最穩）
       if (isCefr) {
         const resolved = resolveCefrWord(query) || query.toLowerCase();
         const local = lookupCefr(resolved) || lookupCefr(query.toLowerCase());
         if (local) {
           const localWord = lookupCefr(resolved) ? resolved : query.toLowerCase();
-          return renderWordDetailCard({
-            word: localWord,
-            found: true,
-            level: local.level,
-            zh: local.zh,
-            pos: local.pos,
-            example_ko: local.example_ko,
-            example_en: local.example_en,
-            example_zh: local.example_zh,
-            source: 'local-dict',
-            scheme: 'CEFR'
-          });
+          return renderWordDetailCard({ word: localWord, found: true, level: local.level, zh: local.zh, pos: local.pos, example_ko: local.example_ko, example_en: local.example_en, example_zh: local.example_zh, source: 'local-dict', scheme: 'CEFR' });
+        }
+      } else if (isJlpt) {
+        const resolved = resolveJlptWord(query) || query;
+        const local = lookupJlpt(resolved) || lookupJlpt(query);
+        if (local) {
+          const localWord = lookupJlpt(resolved) ? resolved : query;
+          return renderWordDetailCard({ word: localWord, found: true, level: local.level, zh: local.zh, pos: local.pos, reading: local.reading, example_ko: local.example_ja, example_zh: local.example_zh, source: 'local-dict', scheme: 'JLPT' });
         }
       } else {
         const resolved = resolveTopikWord(query) || query;
         const local = lookupTopik(resolved) || lookupTopik(query);
         if (local) {
           const localWord = lookupTopik(resolved) ? resolved : query;
-          return renderWordDetailCard({
-            word: localWord,
-            found: true,
-            level: local.level,
-            zh: local.zh,
-            pos: local.pos,
-            example_ko: local.example_ko,
-            example_zh: local.example_zh,
-            source: 'local-dict',
-            scheme: 'TOPIK'
-          });
+          return renderWordDetailCard({ word: localWord, found: true, level: local.level, zh: local.zh, pos: local.pos, example_ko: local.example_ko, example_zh: local.example_zh, source: 'local-dict', scheme: 'TOPIK' });
         }
       }
 
-      // 2) 前端既有快取（只採用有內容的資料）
-      const cacheKey = (isCefr ? 'CEFR:' : 'TOPIK:') + query.toLowerCase();
+      // 2) 快取
+      const cacheKey = (isCefr ? 'CEFR:' : isJlpt ? 'JLPT:' : 'TOPIK:') + query.toLowerCase();
       if (Object.prototype.hasOwnProperty.call(WORD_DETAIL_CACHE, cacheKey)) {
         const cached = WORD_DETAIL_CACHE[cacheKey];
         if (hasUsableWordDetail(cached)) return renderWordDetailCard(cached);
       }
 
-      // 3) 後端查詢（韓文可用既有 API；英文若本機 CEFR 未命中則不走韓文翻譯）
+      // 3) 後端查詢（僅 TOPIK；CEFR/JLPT 走本機詞庫避免錯誤翻譯）
       let detail = null;
-      if (!isCefr) {
+      if (!isCefr && !isJlpt) {
         try {
           const res = await fetch(API_BASE + '/api/word_detail?word=' + encodeURIComponent(query) + '&lang=ko');
           if (res.ok) detail = await res.json();
-        } catch (e) {
-          detail = null;
-        }
+        } catch (e) { detail = null; }
       }
       if (!hasUsableWordDetail(detail)) {
         detail = {
@@ -1916,7 +2375,8 @@
           found: false,
           level: 0,
           zh: '',
-          pos: _guessPosClient(query, isCefr),
+          pos: _guessPosClient(query, isCefr, isJlpt),
+          reading: isJlpt ? query : '',
           example_ko: '',
           example_zh: '',
           source: 'fallback',
@@ -1926,13 +2386,18 @@
         detail.scheme = detail.scheme || mode;
       }
       WORD_DETAIL_CACHE[cacheKey] = detail;
-      if (detail.word) WORD_DETAIL_CACHE[(isCefr ? 'CEFR:' : 'TOPIK:') + String(detail.word).toLowerCase()] = detail;
+      if (detail.word) WORD_DETAIL_CACHE[(isCefr ? 'CEFR:' : isJlpt ? 'JLPT:' : 'TOPIK:') + String(detail.word).toLowerCase()] = detail;
       return renderWordDetailCard(detail);
     }
 
-    function _guessPosClient(word, isCefr) {
+    function _guessPosClient(word, isCefr, isJlpt) {
       if (isCefr) return guessEnglishPos(String(word||'').toLowerCase());
-      if (/(하다|되다|지다)$/.test(word)) return '動詞';
+      if (isJlpt) {
+        const w = String(word||'');
+        if (/[るうくぐすつぬぶむ]$/.test(w) && w.length > 1) return '動詞';
+        if (/い$/.test(w) && w.length > 1) return 'い形容詞';
+        return '名詞/表現';
+      }
       if (/다$/.test(word)) return '動詞/形容詞';
       return '名詞';
     }
@@ -1954,10 +2419,30 @@
     function upsertHistory(entry) {
       const list = loadHistory();
       const key = entry.videoId + '|' + entry.lang;
+      const existing = list.find(x => (x.videoId + '|' + x.lang) === key);
+      if (existing && existing.customTitle && existing.title) {
+        entry.title = existing.title;
+        entry.customTitle = true;
+      }
       const next = [entry, ...list.filter(x => (x.videoId + '|' + x.lang) !== key)];
       saveHistory(next);
       renderHistory();
     }
+    function renameHistory(index) {
+      const list = loadHistory();
+      const item = list[index];
+      if (!item) return;
+      const current = item.title || item.videoId || '';
+      const next = window.prompt('編輯顯示名稱：', current);
+      if (next === null) return;
+      const trimmed = next.trim();
+      if (!trimmed) return;
+      item.title = trimmed;
+      item.customTitle = true;
+      saveHistory(list);
+      renderHistory();
+    }
+
     function renderHistory() {
       const el = document.getElementById('historyList');
       const list = loadHistory();
@@ -1966,15 +2451,51 @@
         return;
       }
       el.innerHTML = list.map((h, i) => {
-        const label = (h.title || h.videoId || '影片');
-        const meta = (h.lang || '') + (h.hasTranslation ? '·中' : '');
-        return '<button type="button" class="history-item" data-hidx="' + i + '" title="' + escapeHtml(h.url || '') + '">' +
-          escapeHtml(label) + '<span class="hid">' + escapeHtml(meta) + '</span></button>';
+        const label = (h.title || h.videoId || 'YouTube 影片');
+        const meta = (h.lang || '') + (h.hasTranslation ? '・中譯' : '');
+        return '<div class="history-item-wrap" title="' + escapeHtml(label) + '\n' + escapeHtml(h.url || '') + '">' +
+          '<button type="button" class="history-item" data-hidx="' + i + '">' +
+            '<span class="history-label">' + escapeHtml(label) + '</span>' +
+            '<span class="hid">' + escapeHtml(meta) + '</span>' +
+          '</button>' +
+          '<div class="history-menu-wrap">' +
+            '<button type="button" class="history-menu-btn" data-hmenu="' + i + '" title="更多操作" aria-label="更多操作" aria-expanded="false">⋯</button>' +
+            '<div class="history-menu" data-hmenu-panel="' + i + '">' +
+              '<button type="button" class="history-menu-item" data-hedit="' + i + '">✎ 編輯名稱</button>' +
+              '<button type="button" class="history-menu-item danger" data-hdel="' + i + '">× 刪除紀錄</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
       }).join('');
+    }
+    function closeHistoryMenus() {
+      document.querySelectorAll('.history-menu-wrap.open').forEach(function (wrap) {
+        wrap.classList.remove('open');
+        const btn = wrap.querySelector('[data-hmenu]');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+      });
+    }
+    function deleteHistory(index) {
+      const list = loadHistory();
+      if (!Number.isInteger(index) || index < 0 || index >= list.length) return;
+      list.splice(index, 1);
+      saveHistory(list);
+      renderHistory();
+      showStatus('已刪除這筆抓取紀錄。', 'info');
     }
     function clearHistory() {
       saveHistory([]);
       renderHistory();
+    }
+
+    async function fetchVideoTitle(videoId, url) {
+      try {
+        const o = 'https://www.youtube.com/oembed?url=' + encodeURIComponent(url || ('https://www.youtube.com/watch?v=' + videoId)) + '&format=json';
+        const r = await fetch(o);
+        if (!r.ok) return '';
+        const j = await r.json();
+        return (j && j.title) ? String(j.title) : '';
+      } catch (_) { return ''; }
     }
 
     // =========================
@@ -2001,6 +2522,10 @@
 
       createOrLoadPlayer(videoId);
 
+      let slowTimer = setTimeout(function () {
+        showStatus('YouTube 字幕端點可能暫時限制 IP；後端正在改用 yt-dlp／本機語音轉錄備援。第一次轉錄需下載模型，可能要幾分鐘，請稍候…', 'info');
+      }, 8000);
+
       try {
         const transLang = (lang === 'zh-Hant' || lang === 'zh-TW') ? '' : 'zh-Hant';
         const endpoint = API_BASE + '/api/transcript?url=' + encodeURIComponent(url) + '&lang=' + encodeURIComponent(lang) + '&trans_lang=' + encodeURIComponent(transLang);
@@ -2012,8 +2537,9 @@
           const detail = payload && payload.detail ? payload.detail : ('HTTP ' + res.status);
           throw new Error(detail);
         }
-        // 若快取結果沒有中文翻譯，且使用者需要中文翻譯，則強制重抓一次
-        if (transLang && !payload.has_translation && payload.cached) {
+        // 舊的 youtube-transcript-api 快取若沒有中文翻譯，強制重抓一次；
+        // 本機 Whisper 轉錄本來就沒有自動翻譯，不可因此重跑數分鐘的轉錄。
+        if (transLang && !payload.has_translation && payload.cached && payload.source !== 'local-whisper-asr') {
           showStatus('偵測到舊快取沒有中文翻譯，重新抓取中…', 'info');
           const endpoint2 = endpoint + '&nocache=true';
           const res2 = await fetch(endpoint2, { method: 'GET' });
@@ -2031,22 +2557,33 @@
 
         state.currentVideoId = payload.video_id || videoId;
         state.lang = payload.lang || lang;
+        state.videoUrl = url;
         state.transcriptMeta = { lang: payload.lang || lang, source: payload.source || '' };
         state.activeIndex = -1;
+        state.lastTime = 0;
         state.isPreviewMode = false;
+        updateMdLanguageOptions();
 
         renderTranscript();
       renderTopikSummary();
 
         const cachedNote = payload.cached ? '（來自快取）' : '';
         const transNote = payload.has_translation ? ' / 含繁中對照' : (transLang ? ' / 無對照翻譯' : '');
-        transcriptSource.textContent = '來源：' + (payload.source || 'youtube-transcript-api') + ' / 語言：' + (payload.lang || lang) + transNote + cachedNote;
-        showStatus('成功抓取 ' + state.transcript.length + ' 句字幕' + transNote + cachedNote + '。', 'success');
+        const sourceName = payload.source === 'local-whisper-asr'
+          ? '本機 Whisper 語音轉錄（字幕備援）'
+          : payload.source === 'yt-dlp-captions'
+            ? 'yt-dlp 字幕'
+            : (payload.source || 'youtube-transcript-api');
+        transcriptSource.textContent = '來源：' + sourceName + ' / 語言：' + (payload.lang || lang) + transNote + cachedNote;
+        const asrNote = payload.source === 'local-whisper-asr' ? '（本機語音轉錄；中文翻譯請按「補中文翻譯」）' : '';
+        showStatus('成功抓取 ' + state.transcript.length + ' 句字幕' + transNote + cachedNote + '。' + asrNote, 'success');
+        const fetchedTitle = payload.title || await fetchVideoTitle(state.currentVideoId, url) || ('YouTube ' + state.currentVideoId);
+        state.videoTitle = fetchedTitle;
         upsertHistory({
           url: url,
           videoId: state.currentVideoId,
           lang: payload.lang || lang,
-          title: payload.title || ('YouTube ' + state.currentVideoId),
+          title: fetchedTitle,
           hasTranslation: !!payload.has_translation,
           lastFetchedAt: Date.now()
         });
@@ -2065,6 +2602,7 @@
           showStatus('抓取失敗：' + msg + '。你可以改用其他語言，或先載入預覽模式測試介面。', 'error', '載入預覽模式', loadPreviewMode);
         }
       } finally {
+        if (slowTimer) clearTimeout(slowTimer);
         setLoading(false);
       }
     }
@@ -2076,8 +2614,13 @@
       state.transcript = MOCK_DATA.items.map(it => ({ ...it }));
       state.currentVideoId = MOCK_DATA.video_id;
       state.activeIndex = -1;
+      state.lastTime = 0;
       state.isPreviewMode = true;
-      urlInput.value = "https://www.youtube.com/watch?v=" + MOCK_DATA.video_id;
+      state.videoTitle = MOCK_DATA.title || "預覽資料";
+      state.videoUrl = "https://www.youtube.com/watch?v=" + MOCK_DATA.video_id;
+      state.lang = "en";
+      urlInput.value = state.videoUrl;
+      updateMdLanguageOptions();
       langSelect.value = "en";
       transcriptSource.textContent = "來源：預覽假資料（Mock）";
       createOrLoadPlayer(MOCK_DATA.video_id);
@@ -2128,8 +2671,7 @@
       const start = Number(row.getAttribute('data-start'));
       if (!Number.isNaN(start)) {
         seekTo(start);
-        updateActiveRow(idx);
-        currentTimeLabel.textContent = formatTime(start);
+        syncHighlightToTime(start);
       }
     });
 
@@ -2149,7 +2691,7 @@
         }
         if (!Number.isNaN(start)) {
           seekTo(start);
-          currentTimeLabel.textContent = formatTime(start);
+          syncHighlightToTime(start);
         }
       }
     });
@@ -2186,11 +2728,102 @@
       });
     }
 
+    async function fillChineseTranslations() {
+      if (!state.transcript.length) { showStatus('請先載入逐字稿。', 'warn'); return; }
+      const btn = document.getElementById('translateBtn');
+      const missingIdx = [];
+      state.transcript.forEach((x, i) => {
+        if (!String(x.translation || '').trim() && String(x.text || '').trim()) missingIdx.push(i);
+      });
+      if (!missingIdx.length) { showStatus('目前逐字稿都已有中文對照。', 'success'); return; }
+      btn.disabled = true;
+      const old = btn.textContent;
+      btn.textContent = '翻譯中...';
+      let filled = 0;
+      try {
+        const CHUNK = 80;
+        for (let start = 0; start < missingIdx.length; start += CHUNK) {
+          const idxs = missingIdx.slice(start, start + CHUNK);
+          showStatus('正在補中文翻譯… ' + (start + idxs.length) + ' / ' + missingIdx.length, 'loading');
+          const texts = idxs.map(i => state.transcript[i].text || '');
+          const resp = await fetch((API_BASE || '') + '/api/translate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ texts, src: state.lang || 'en', tgt: 'zh-Hant' })
+          });
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const data = await resp.json();
+          const trs = Array.isArray(data.translations) ? data.translations : [];
+          for (let k = 0; k < idxs.length && k < trs.length; k++) {
+            const t = String(trs[k] || '').trim();
+            if (t) { state.transcript[idxs[k]].translation = t; filled++; }
+          }
+          renderTranscript();
+        }
+        if (filled > 0) showStatus('已補上 ' + filled + ' 句中文翻譯。', 'success');
+        else showStatus('翻譯服務暫時沒有回傳結果，請稍後再試。', 'warn');
+      } catch (err) {
+        console.error(err);
+        if (filled > 0) showStatus('已補上 ' + filled + ' 句，但後續翻譯失敗：請確認後端已啟動。', 'warn');
+        else showStatus('補翻譯失敗：請確認後端已啟動。', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = old;
+      }
+    }
+
     document.getElementById('exportTabBtn').addEventListener('click', () => copyExport('\t'));
     document.getElementById('exportPipeBtn').addEventListener('click', () => copyExport('|'));
     document.getElementById('clearStudyBtn').addEventListener('click', clearStudyList);
+    const exportMdBtn = document.getElementById('exportMdBtn');
+    if (exportMdBtn) exportMdBtn.addEventListener('click', downloadMarkdown);
+    const translateBtn = document.getElementById('translateBtn');
+    if (translateBtn) translateBtn.addEventListener('click', fillChineseTranslations);
+    if (displayModeSelect) displayModeSelect.addEventListener('change', function () {
+      state.displayMode = displayModeSelect.value || 'both';
+      applyDisplayMode(true);
+      const label = displayModeSelect.options[displayModeSelect.selectedIndex] ? displayModeSelect.options[displayModeSelect.selectedIndex].text : '';
+      showStatus('逐字稿顯示：' + label, 'info');
+    });
+    if (fullscreenBtn) fullscreenBtn.addEventListener('click', function () {
+      if (state.cinemaActive) closeCinemaMode(); else openCinemaMode();
+    });
+    if (cinemaExitBtn) cinemaExitBtn.addEventListener('click', closeCinemaMode);
+    document.addEventListener('fullscreenchange', function () {
+      if (document.fullscreenElement !== transcriptPanel && state.cinemaActive) cleanupCinemaMode();
+    });
     document.getElementById('clearHistoryBtn').addEventListener('click', clearHistory);
     document.getElementById('historyList').addEventListener('click', (e) => {
+      const delBtn = e.target.closest('[data-hdel]');
+      if (delBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        closeHistoryMenus();
+        deleteHistory(Number(delBtn.getAttribute('data-hdel')));
+        return;
+      }
+      const editBtn = e.target.closest('[data-hedit]');
+      if (editBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        closeHistoryMenus();
+        renameHistory(Number(editBtn.getAttribute('data-hedit')));
+        return;
+      }
+      const menuBtn = e.target.closest('[data-hmenu]');
+      if (menuBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const wrap = menuBtn.closest('.history-menu-wrap');
+        const willOpen = !wrap.classList.contains('open');
+        closeHistoryMenus();
+        if (willOpen) {
+          wrap.classList.add('open');
+          menuBtn.setAttribute('aria-expanded', 'true');
+        }
+        return;
+      }
+      closeHistoryMenus();
       const btn = e.target.closest('[data-hidx]');
       if (!btn) return;
       const idx = Number(btn.getAttribute('data-hidx'));
@@ -2201,19 +2834,29 @@
       if (h.lang) langSelect.value = h.lang;
       fetchTranscript();
     });
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('.history-menu-wrap')) closeHistoryMenus();
+    });
 
     // =========================
     // Init
     // =========================
     async function init() {
-      document.getElementById('apiBaseLabel').textContent = API_BASE || location.origin;
+      const _apiBaseLabel=document.getElementById('apiBaseLabel'); if(_apiBaseLabel) _apiBaseLabel.textContent = API_BASE || location.origin;
+      try {
+        const savedMode = localStorage.getItem(DISPLAY_MODE_KEY);
+        if (savedMode === 'source' || savedMode === 'zh' || savedMode === 'both') state.displayMode = savedMode;
+      } catch (e) {}
+      applyDisplayMode(false);
       loadYouTubeAPI();
       renderHistory();
       urlInput.value = '';
       state.transcript = [];
       state.currentVideoId = '';
       state.lang = langSelect.value || 'en';
+      updateMdLanguageOptions();
       await loadCefrVocab(); // 若有 frontend/cefr_vocab.json 會自動載入
+      await loadJlptVocab(); // 若有 frontend/jlpt_vocab.json 會自動載入（JLPT N5-N1）
       renderTranscript();
       renderTopikSummary();
       if (IS_STATIC_HOST) {

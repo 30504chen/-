@@ -3,3 +3,5 @@ uvicorn[standard]>=0.30.0
 youtube-transcript-api>=0.6.3
 opencc-python-reimplemented>=0.1.7
 requests>=2.31.0
+yt-dlp>=2025.1.1
+faster-whisper>=1.1.0
